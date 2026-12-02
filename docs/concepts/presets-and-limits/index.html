@@ -73,6 +73,7 @@
       <ul class="def">
         <li>At most <strong>10 KiB</strong> (10,240 bytes) goes <em>into</em> a task: the <span class="mono">payload</span> of a run, a webhook body, or a schedule.</li>
         <li>At most <strong>10 KiB</strong> (10,240 bytes) comes <em>out</em>: the result, an error or a progress chunk.</li>
+        <li>Progress keeps only the newest chunk: a fast stream of awaited <span class="mono">ctx.chunk()</span> calls is merged to about one chunk a second, never refused for its speed, and the newest chunk is sent before the result.</li>
       </ul>
       <p class="def">Over the limit, a payload is refused with <span class="mono">413</span> and the run does not start. A result over the limit fails the run (<span class="mono">result exceeds max size</span>). A webhook body over 10 KiB gets <span class="mono">413 payload too large</span> before the signature is checked. <span class="mono">task:validate</span> and <span class="mono">task:deploy</span> refuse a <span class="mono">run.payload</span> in <span class="mono">task.yaml</span> that is over the limit.</p>
       <aside class="callout callout-tip"><span class="callout-i" aria-hidden="true"></span><div class="callout-b"><p class="callout-t">Need to move more data?</p><div class="callout-x"><p>Send it to your own store, for example S3, from inside the task and return a link. A task with <span class="mono">network: none</span> can only return 10 KiB.</p></div></div></aside>
