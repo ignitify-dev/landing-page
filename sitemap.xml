@@ -34,6 +34,7 @@
   <url><loc>https://ignitify.dev/docs/guides/network-access</loc></url>
   <url><loc>https://ignitify.dev/docs/guides/pass-input-and-read-results</loc></url>
   <url><loc>https://ignitify.dev/docs/guides/run-later</loc></url>
+  <url><loc>https://ignitify.dev/docs/guides/run-on-a-schedule</loc></url>
   <url><loc>https://ignitify.dev/docs/guides/stop-and-clean-up</loc></url>
   <url><loc>https://ignitify.dev/docs/guides/terraform</loc></url>
   <url><loc>https://ignitify.dev/docs/guides/trigger-from-a-webhook</loc></url>
