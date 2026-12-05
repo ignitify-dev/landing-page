@@ -18,6 +18,7 @@
   run.reserve-before-boot run.result-stored run.states teardown.daemon-kills-and-erases teardown.reaper-crash-leftovers teardown.reservation-released
   teardown.slot-free teardown.usage-once warm.one-shot-destroyed">
 <title>Ignitify: one run</title>
+<link rel="icon" href="brand/favicon.svg">
 <style>
   :root {
     --bg: #0a0c11; --panel: #12161f; --panel-2: #181d29; --line: #2a3142;
@@ -49,8 +50,8 @@
   /* ---------- Intro and outro ---------- */
   .full { position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
   .full.show { display: flex; }
-  .logo { width: 88px; height: 88px; filter: drop-shadow(0 0 28px rgba(255, 107, 44, .55)); }
-  .word { margin-top: 18px; font-size: 96px; font-weight: 800; letter-spacing: -.045em; line-height: 1; }
+  /* The brand lockup (mark and name). The name in the file is 112/240 of its height. */
+  .lockup { height: 205px; }
   .tagline { margin-top: 20px; font-size: 30px; font-weight: 500; }
   .tagline b { color: var(--ember); font-weight: 600; }
   .sub { margin-top: 18px; font: 500 15px/1.5 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
@@ -177,11 +178,7 @@
 
   
   <section class="full" data-ch="intro">
-    <svg class="logo" viewBox="0 0 64 64" aria-hidden="true">
-      <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd0a8"/><stop offset=".45" stop-color="#ff6b2c"/><stop offset="1" stop-color="#e2361b"/></linearGradient></defs>
-      <path d="M37 3 12 37h15l-5 24 30-36H36z" fill="url(#g)"/>
-    </svg>
-    <div class="word" data-at=".4">Ignitify</div>
+    <img class="lockup" data-at=".3" src="brand/ignitify-logo-dark.svg" alt="Ignitify">
     <div class="tagline" data-at="1.1">Run code you do not trust. <b>Safely.</b></div>
     <div class="sub" data-at="2.2">One example, from the command line:<br>a task that serves a live video stream</div>
   </section>
@@ -318,8 +315,7 @@
 
   
   <section class="full" data-ch="outro">
-    <svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><path d="M37 3 12 37h15l-5 24 30-36H36z" fill="url(#g)"/></svg>
-    <div class="word" style="font-size:72px" data-at="0">Ignitify</div>
+    <img class="lockup" style="height:155px" data-at="0" src="brand/ignitify-logo-dark.svg" alt="Ignitify">
     <div class="tagline" data-at="0">A few commands. One isolated MicroVM. <b>Then it is gone.</b></div>
     <div class="pills">
       <div class="pill" data-at="0">task:create</div>

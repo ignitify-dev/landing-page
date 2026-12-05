@@ -13,6 +13,7 @@
   slot.guest-address teardown.daemon-kills-and-erases teardown.reaper-old-images teardown.reaper-stuck-runs teardown.stores-bounded warm.hot-ttl
   warm.no-new-boot warm.one-shot-destroyed warm.same-boot-shape warm.same-tenant-same-deployment warm.stays-after-run">
 <title>Ignitify in motion</title>
+<link rel="icon" href="brand/favicon.svg">
 <style>
   :root {
     --bg: #0a0c11;
@@ -78,10 +79,8 @@
 
   /* ---------- Scene 1 and 8: title and close ---------- */
   .center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
-  .logo { width: 96px; height: 96px; filter: drop-shadow(0 0 28px rgba(255, 107, 44, .55)); }
-  .scene.on .logo { animation: spark 1.1s var(--ease) both; }
-  @keyframes spark { 0% { opacity: 0; transform: scale(.3) rotate(-25deg); } 60% { opacity: 1; transform: scale(1.12) rotate(4deg); } 100% { opacity: 1; transform: none; } }
-  .word { margin-top: 22px; font-size: 104px; font-weight: 800; letter-spacing: -.045em; line-height: 1; }
+  /* The brand lockup (mark and name). The name in the file is 112/240 of its height. */
+  .lockup { height: 220px; }
   .tagline { margin-top: 22px; font-size: 30px; color: var(--text); font-weight: 500; }
   .tagline b { color: var(--ember); font-weight: 600; }
   .sub { margin-top: 16px; font: 500 15px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
@@ -232,11 +231,7 @@
   
   <section class="scene" data-dur="6">
     <div class="center">
-      <svg class="logo" viewBox="0 0 64 64" aria-hidden="true">
-        <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd0a8"/><stop offset=".45" stop-color="#ff6b2c"/><stop offset="1" stop-color="#e2361b"/></linearGradient></defs>
-        <path d="M37 3 12 37h15l-5 24 30-36H36z" fill="url(#g)"/>
-      </svg>
-      <div class="word a" style="--d:.5">Ignitify</div>
+      <img class="lockup a" style="--d:.3" src="brand/ignitify-logo-dark.svg" alt="Ignitify">
       <div class="tagline a" style="--d:1.2">Run code you do not trust. <b>Safely.</b></div>
       <div class="sub a fade" style="--d:2">A serverless platform on Firecracker MicroVMs</div>
     </div>
@@ -397,8 +392,7 @@
   
   <section class="scene" data-dur="2">
     <div class="center">
-      <svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><path d="M37 3 12 37h15l-5 24 30-36H36z" fill="url(#g)"/></svg>
-      <div class="word a" style="--d:0; font-size:76px">Ignitify</div>
+      <img class="lockup a" style="--d:0; height:160px" src="brand/ignitify-logo-dark.svg" alt="Ignitify">
       <div class="tagline a" style="--d:0">Untrusted code in. Results out. <b>Nothing else, unless the task asks.</b></div>
       <div class="chips">
         <div class="chip a pop" style="--d:0">Node</div>

@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240" fill="none">
+  <title>Ignitify Logo Mark</title>
+  <defs>
+    <mask id="chip-cutout">
+      <rect width="240" height="240" fill="white" />
+      <path
+        d="M 111 190
+           C 84 180, 74 150, 84 118
+           C 93 90, 111 66, 108 24
+           C 132 42, 137 70, 128 95
+           C 132 101, 137 100, 144 86
+           C 159 108, 164 146, 143 176
+           C 138 183, 133 187, 128 190
+           C 124 192, 116 192, 111 190
+           Z"
+        fill="black"
+        stroke="black"
+        stroke-width="8"
+        stroke-linejoin="round"
+      />
+      <circle cx="67.5" cy="190.5" r="5" fill="black" />
+    </mask>
+    <mask id="flame-inner-cutout">
+      <rect width="240" height="240" fill="white" />
+      <path
+        d="M 118 194
+           C 105 185, 103 168, 110 154
+           C 114 145, 118 137, 116 127
+           C 126 136, 127 148, 124 157
+           C 128 159, 132 155, 134 147
+           C 141 160, 139 180, 123 194
+           Z"
+        fill="black"
+        stroke="black"
+        stroke-width="6.5"
+        stroke-linejoin="round"
+      />
+    </mask>
+  </defs>
+
+  <g fill="#343638">
+    <rect x="72.5" y="53" width="11" height="11.5" rx="2" />
+    <rect x="156.5" y="53" width="11" height="11.5" rx="2" />
+    <rect x="72.5" y="211.5" width="11" height="11.5" rx="2" />
+    <rect x="100.5" y="211.5" width="11" height="11.5" rx="2" />
+    <rect x="128.5" y="211.5" width="11" height="11.5" rx="2" />
+    <rect x="156.5" y="211.5" width="11" height="11.5" rx="2" />
+    <rect x="35" y="90.5" width="11.5" height="11" rx="2" />
+    <rect x="35" y="118.5" width="11.5" height="11" rx="2" />
+    <rect x="35" y="146.5" width="11.5" height="11" rx="2" />
+    <rect x="35" y="174.5" width="11.5" height="11" rx="2" />
+    <rect x="193.5" y="90.5" width="11.5" height="11" rx="2" />
+    <rect x="193.5" y="118.5" width="11.5" height="11" rx="2" />
+    <rect x="193.5" y="146.5" width="11.5" height="11" rx="2" />
+    <rect x="193.5" y="174.5" width="11.5" height="11" rx="2" />
+  </g>
+
+  <rect x="52" y="70" width="136" height="136" rx="18" fill="#343638" mask="url(#chip-cutout)" />
+
+  <path
+    d="M 111 190
+       C 84 180, 74 150, 84 118
+       C 93 90, 111 66, 108 24
+       C 132 42, 137 70, 128 95
+       C 132 101, 137 100, 144 86
+       C 159 108, 164 146, 143 176
+       C 138 183, 133 187, 128 190
+       Z"
+    fill="#FF6A00"
+    mask="url(#flame-inner-cutout)"
+  />
+
+  <path
+    d="M 118 190
+       C 106 182, 105 167, 111 154
+       C 115 145, 118 137, 116 127
+       C 125 136, 126 148, 123 157
+       C 127 159, 131 155, 133 147
+       C 139 159, 137 177, 123 190
+       C 121 192, 120 192, 118 190
+       Z"
+    fill="#343638"
+  />
+</svg>

@@ -12,6 +12,7 @@
   build.store-by-content-hash build.tenant-steps-isolated build.vm-shape cli.task-deploy cli.task-deploy-output
   platform.postgres-shared teardown.kept-on-purpose">
 <title>Ignitify: build and deploy in brief</title>
+<link rel="icon" href="brand/favicon.svg">
 <style>
   :root {
     --bg: #0a0c11; --panel: #12161f; --line: #2a3142;
@@ -41,7 +42,7 @@
 
   .full { position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
   .full.show { display: flex; }
-  .logo { width: 80px; height: 80px; filter: drop-shadow(0 0 28px rgba(255, 107, 44, .55)); }
+  .logo { width: 92px; height: 92px; filter: drop-shadow(0 0 22px rgba(255, 107, 44, .35)); }
   .word { margin-top: 20px; font-size: 68px; font-weight: 800; letter-spacing: -.04em; line-height: 1.05; }
   .word b { color: var(--ember); font-weight: inherit; }
   .tagline { margin-top: 20px; font-size: 30px; font-weight: 500; line-height: 1.35; }
@@ -116,10 +117,7 @@
 <div id="stage">
 
   <section class="full" data-ch="0">
-    <svg class="logo" viewBox="0 0 64 64" aria-hidden="true">
-      <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd0a8"/><stop offset=".45" stop-color="#ff6b2c"/><stop offset="1" stop-color="#e2361b"/></linearGradient></defs>
-      <path d="M37 3 12 37h15l-5 24 30-36H36z" fill="url(#g)"/>
-    </svg>
+    <img class="logo" src="brand/ignitify-mark-dark.svg" alt="">
     <div class="word" data-on="0,.4">From source to <b>image</b></div>
     <div class="sub" data-on="0,1.4">Ignitify · build and deploy, in five steps</div>
   </section>
@@ -220,7 +218,7 @@
   </div>
 
   <section class="full" data-ch="6">
-    <svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><path d="M37 3 12 37h15l-5 24 30-36H36z" fill="url(#g)"/></svg>
+    <img class="logo" src="brand/ignitify-mark-dark.svg" alt="">
     <div class="tagline" style="font-size:36px" data-on="6,0">Built in a VM. Named by its hash.<br><b>Checked on the host.</b></div>
     <div class="sub" data-on="6,0">Ignitify · build and deploy</div>
   </section>

@@ -8,6 +8,7 @@
   network.default-none network.no-guest-to-guest network.no-rule-trusts-guest
   platform.runtimes cli.task-deploy cli.task-deploy-output cli.task-run">
 <title>Ignitify: run any code in its own machine (phone)</title>
+<link rel="icon" href="brand/favicon.svg">
 <style>
   /* The phone version of ignitify-intro.html: the same scenes, headlines, captions and timing, upright
      (720 x 1280), with the shapes stacked. The look is the same flat poster: solid cards with hard
@@ -150,9 +151,8 @@
   /* 8 · the close */
   .close { position: absolute; inset: 0 40px 120px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
   .close[data-on] { transform: none; }
-  .close svg { width: 130px; height: 130px; }
-  .close .word { margin-top: 20px; font-size: 120px; font-weight: 800; letter-spacing: -.045em; line-height: 1.05; }
-  .close .word b, .close .line b { color: var(--ember); font-weight: inherit; }
+  .close .lockup { height: 240px; }
+  .close .line b { color: var(--ember); font-weight: inherit; }
   .close .line { margin-top: 22px; font-size: 58px; font-weight: 700; letter-spacing: -.02em; line-height: 1.15; }
   .close .sub { margin-top: 30px; padding-top: 24px; border-top: 4px solid var(--ember); font: 700 26px/1 var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--soft); }
 
@@ -288,11 +288,7 @@
 
   
   <section class="close" data-dur="2" data-on="7,0">
-    <svg viewBox="0 0 64 64" aria-hidden="true">
-      <defs><linearGradient id="g-close" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd0a8"/><stop offset=".45" stop-color="#ff6b2c"/><stop offset="1" stop-color="#e2361b"/></linearGradient></defs>
-      <path d="M37 3 12 37h15l-5 24 30-36H36z" fill="url(#g-close)"/>
-    </svg>
-    <div class="word">Ignit<b>ify</b></div>
+    <img class="lockup" src="brand/ignitify-logo-dark.svg" alt="Ignitify">
     <div class="line">Run any code <b>in its own machine</b>.</div>
     <div class="sub">from build to teardown</div>
   </section>

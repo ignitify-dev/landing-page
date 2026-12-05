@@ -8,6 +8,7 @@
   network.default-none network.no-guest-to-guest network.no-rule-trusts-guest
   platform.runtimes cli.task-deploy cli.task-deploy-output cli.task-run">
 <title>Ignitify: run any code in its own machine</title>
+<link rel="icon" href="brand/favicon.svg">
 <style>
   /* The look: a flat poster. Solid cards with hard shadows on one dark stage.
      Colour meaning, the same in every scene: ember = Ignitify and its VM, red = risk or blocked,
@@ -159,9 +160,8 @@
   /* 8 · the close */
   .close { position: absolute; inset: 0 0 56px 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
   .close[data-on] { transform: none; }
-  .close svg { width: 100px; height: 100px; }
-  .close .word { margin-top: 14px; font-size: 112px; font-weight: 800; letter-spacing: -.045em; line-height: 1.05; }
-  .close .word b, .close .line b { color: var(--ember); font-weight: inherit; }
+  .close .lockup { height: 240px; }
+  .close .line b { color: var(--ember); font-weight: inherit; }
   .close .line { margin-top: 16px; font-size: 48px; font-weight: 700; letter-spacing: -.02em; }
   .close .sub { margin-top: 26px; padding-top: 22px; border-top: 4px solid var(--ember); font: 700 20px/1 var(--mono); letter-spacing: .18em; text-transform: uppercase; color: var(--soft); }
 
@@ -302,11 +302,7 @@
 
   
   <section class="close" data-dur="2" data-on="7,0">
-    <svg viewBox="0 0 64 64" aria-hidden="true">
-      <defs><linearGradient id="g-close" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd0a8"/><stop offset=".45" stop-color="#ff6b2c"/><stop offset="1" stop-color="#e2361b"/></linearGradient></defs>
-      <path d="M37 3 12 37h15l-5 24 30-36H36z" fill="url(#g-close)"/>
-    </svg>
-    <div class="word">Ignit<b>ify</b></div>
+    <img class="lockup" src="brand/ignitify-logo-dark.svg" alt="Ignitify">
     <div class="line">Run any code <b>in its own machine</b>.</div>
     <div class="sub">from build to teardown</div>
   </section>
