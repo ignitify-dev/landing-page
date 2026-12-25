@@ -1,0 +1,5 @@
+Contact: mailto:security@ignitify.app
+Expires: 2027-12-01T00:00:00Z
+Preferred-Languages: en, sv
+Canonical: https://ignitify.dev/.well-known/security.txt
+Policy: https://ignitify.dev/security
