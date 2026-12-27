@@ -38,7 +38,7 @@
           refused today. With <span class="mono">independent</span>, each run gets a new task process and an
           empty scratch drive. With <span class="mono">across-runs</span>, the next run of the same task on a
           warm VM can get the last run's process, its memory and its scratch files: one run after another,
-          best-effort. It is lost after a short idle time (about 30 seconds today; do not depend on it),
+          best-effort. Between runs the process is paused, unless the VM is pinned. The state is lost after a short idle time (about 30 seconds today; do not depend on it),
           and on a crash, a timeout or a redeploy.</p>
         </div>
         <div class="card"><h2 id="interaction">interaction</h2>

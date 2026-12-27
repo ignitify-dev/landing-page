@@ -220,7 +220,7 @@
     <div class="cap" data-on="4,5-4,10"><b>Each route has limits.</b> The defaults: 100 requests each second, and 64 in flight for each vCPU.</div>
     <div class="cap" data-on="4,10-5,0">On the host, <b>only the host ingress</b> can open a connection to a guest.</div>
 
-    <div class="cap" data-on="5,.5-5,4.5">The run is over. This task does not keep its process for the next run, so <b>its paths close</b>.</div>
+    <div class="cap" data-on="5,.5-5,4.5">The run is over and this VM is not pinned, so <b>its paths close</b>.</div>
     <div class="cap" data-on="5,4.5-5,8">Then the VM is torn down.</div>
     <div class="cap" data-on="5,8"><b>The brain sends the routes again.</b> This VM is not in them. The name gets 404.</div>
   </div>
