@@ -39,7 +39,7 @@
           empty scratch drive. With <span class="mono">across-runs</span>, the next run of the same task on a
           warm VM can get the last run's process, its memory and its scratch files: one run after another,
           best-effort. Between runs the process is paused, unless the VM is pinned. The state is lost after a short idle time (about 30 seconds today; do not depend on it),
-          and on a crash, a timeout or a redeploy.</p>
+          and on a crash, a timeout, a redeploy or a new value of a secret that the task uses.</p>
         </div>
         <div class="card"><h2 id="interaction">interaction</h2>
           <p class="def">Whether the task touches the outside world only at the edges
