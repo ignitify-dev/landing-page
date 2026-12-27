@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="facts" content="cli.public-hostname cli.task-yaml-network ingress.callback-url ingress.central-to-host ingress.concurrency-limit ingress.declared-paths-only
+  ingress.host-header-to-guest ingress.one-wildcard-cert ingress.paths-close-at-run-end ingress.paths-open-on-ready ingress.rate-limit ingress.ready-signal
+  ingress.ready-timeout ingress.reload-no-restart ingress.route-files ingress.route-gone-at-teardown ingress.route-id ingress.route-needs-port
+  ingress.tenant-label ingress.unknown-host-404 ingress.watch-from-callback network.host-ingress-mtls network.inbound-only-from-ingress network.inbound-port
+  network.public-tls-ends-central">
+<title>Ignitify: live ingress in brief (phone)</title>
+<link rel="icon" href="brand/favicon.svg">
+<style>
+  /* The phone version of ignitify-ingress.html: the same chapters, headlines, captions and timing, upright
+     (720 x 1280), with shorter captions, fewer details and larger shapes. Two columns: the request path
+     runs down the right column (viewer, public ingress, host ingress, guest); the brain and the host daemon
+     sit in the left column and send the routes right and down. Every dot moves right or down. */
+  :root {
+    --bg: #0a0c11; --panel: #12161f; --line: #2a3142;
+    --text: #eef1f7; --muted: #8d97ad;
+    --ember: #ff6b2c; --ember-soft: #ffb089; --safe: #3fd6b8; --warn: #f2c04e; --threat: #ff4d5e;
+    --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+    --ease: cubic-bezier(.2, .7, .2, 1);
+    --side: 40px;          /* the left and right margin of the stage */
+    --label: 22px;         /* mono labels and small text: the smallest size a phone shows well */
+    --bar-h: 120px;        /* the play bar, large for a finger */
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: #05060a; overflow: hidden; }
+  body { font-family: var(--sans); color: var(--text); }
+
+  #stage {
+    position: absolute; left: 50%; top: 50%; width: 720px; height: 1280px; overflow: hidden;
+    background:
+      radial-gradient(700px 600px at 100% -5%, rgba(255, 107, 44, .12), transparent 60%),
+      radial-gradient(600px 600px at 0% 100%, rgba(63, 214, 184, .07), transparent 60%),
+      var(--bg);
+  }
+  #stage.still * { transition: none !important; }
+  #stage.paused * { animation-play-state: paused !important; }
+
+  /* Timed elements: the script adds .on (visible) and .lit (active) from data-on / data-lit */
+  [data-on] { opacity: 0; transform: translateY(10px) scale(.98); transition: opacity .6s ease, transform .6s var(--ease), border-color .4s ease, box-shadow .4s ease; }
+  [data-on].on { opacity: 1; transform: none; }
+
+  .full { position: absolute; left: var(--side); right: var(--side); top: 0; bottom: var(--bar-h); display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+  .full.show { display: flex; }
+  .logo { width: 168px; height: 168px; filter: drop-shadow(0 0 30px rgba(255, 107, 44, .35)); }
+  .word { margin-top: 34px; font-size: 100px; font-weight: 800; letter-spacing: -.04em; line-height: 1.02; }
+  .word b { color: var(--ember); font-weight: inherit; }
+  .tagline { margin-top: 34px; font-size: 54px; font-weight: 600; letter-spacing: -.02em; line-height: 1.2; }
+  .tagline b { color: var(--ember); font-weight: 700; }
+  .sub { margin-top: 36px; font: 600 24px/1.5 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+
+  #frame { position: absolute; inset: 0; display: none; }
+  #frame.show { display: block; }
+  #kicker { position: absolute; left: var(--side); top: 58px; font: 700 var(--label)/1 var(--mono); letter-spacing: .16em; color: var(--ember); text-transform: uppercase; }
+  #title { position: absolute; left: var(--side); right: var(--side); top: 96px; font-size: 54px; font-weight: 800; letter-spacing: -.03em; line-height: 1.08; }
+  .state { position: absolute; right: var(--side); top: 42px; height: 50px; padding: 0 22px; border: 2px solid var(--line); border-radius: 999px; background: var(--panel); display: flex; align-items: center; gap: 12px; font: 700 var(--label)/1 var(--mono); letter-spacing: .06em; white-space: nowrap; }
+  .state::before { content: ""; width: 12px; height: 12px; border-radius: 50%; background: currentColor; box-shadow: 0 0 14px currentColor; }
+  .state.amber { color: var(--warn); } .state.green { color: var(--safe); } .state.grey { color: var(--muted); }
+
+  /* Caption: one at a time, at most three lines, above the play bar */
+  .cap { position: absolute; left: var(--side); right: var(--side); top: 984px; text-align: center; font-size: 36px; font-weight: 500; line-height: 1.25; color: var(--ember-soft); }
+  .cap b { color: var(--text); font-weight: 700; }
+
+  .tag { position: absolute; left: 20px; top: -13px; padding: 0 10px; background: var(--bg); font: 700 var(--label)/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; color: var(--muted); }
+  .n { position: absolute; border: 2px solid var(--line); border-radius: 18px; background: var(--panel); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 6px; }
+  .n b { font-size: 30px; }
+  .n span { font-size: var(--label); color: var(--muted); }
+  .n.lit { border-color: var(--ember); box-shadow: 0 0 40px rgba(255, 107, 44, .34); }
+  .n.ok, .n.chip { border-color: rgba(63, 214, 184, .6); }
+  .n.bad { border-color: rgba(255, 77, 94, .55); }
+  .n.lim { border-color: rgba(242, 192, 78, .55); }
+  .n.ok b, .n.bad b, .n.lim b { font-size: var(--label); white-space: nowrap; }
+  .n.ok b { color: var(--safe); } .n.bad b { color: var(--threat); } .n.lim b { color: var(--warn); }
+  .n.chip { border-radius: 999px; }
+  .n.chip b { font: 700 var(--label)/1 var(--mono); color: var(--safe); }
+  .n.hop { left: 54px; width: 272px; height: 44px; }
+  .n.hop b { font: 700 var(--label)/1 var(--mono); color: var(--ember-soft); white-space: nowrap; }
+
+  /* A machine: a dashed region that holds the boxes that run on it */
+  .zone { position: absolute; border: 2px dashed var(--line); border-radius: 18px; }
+  .box { position: absolute; border: 2px solid var(--line); border-radius: 18px; background: rgba(18, 22, 31, .7); }
+  .box.guest { border-color: var(--safe); background: rgba(10, 12, 17, .8); }
+  /* The guest's name sits on its bottom edge: the request wire enters at the top. */
+  .box.guest > .tag { top: auto; bottom: -13px; color: var(--safe); }
+
+  /* The address of the task, as a browser shows it */
+  .addr { position: absolute; left: var(--side); top: 180px; width: 640px; height: 56px; padding: 0 20px; border: 2px solid var(--line); border-radius: 999px; background: var(--panel); display: flex; align-items: center; font: 600 var(--label)/1 var(--mono); color: var(--muted); white-space: nowrap; }
+  .addr > .tag { left: 26px; }
+  .rid { color: var(--ember); } .tid { color: var(--safe); } .dom { color: var(--warn); }
+
+  /* Step 1: cards, stacked */
+  .card { position: absolute; left: var(--side); width: 640px; border: 2px solid var(--line); border-radius: 18px; background: var(--panel); padding: 56px 26px 18px; }
+  .card.lit { border-color: var(--ember); box-shadow: 0 0 40px rgba(255, 107, 44, .34); }
+  .card > .tag { top: 20px; background: none; padding: 0; left: 26px; }
+  .card pre { font: 500 24px/1.4 var(--mono); color: var(--muted); }
+  .card pre b { color: var(--text); font-weight: 700; }
+  .name { font: 700 24px/1.35 var(--mono); text-align: center; white-space: nowrap; }
+  .legend { margin-top: 14px; text-align: center; font-size: var(--label); line-height: 1.4; color: var(--muted); }
+  .legend b { font-weight: 700; }
+  .legend b + b { margin-left: 28px; }
+  .big { font: 700 44px/1 var(--mono); color: var(--warn); text-align: center; margin-top: 4px; }
+  .note { font-size: 24px; color: var(--muted); text-align: center; margin-top: 18px; }
+
+  /* Wires run down (or right, with .h); a lit wire carries a dot from its start to its end */
+  .wire { position: absolute; width: 4px; border-radius: 2px; background: var(--line); }
+  .wire.h { width: auto; height: 4px; }
+  .wire i { position: absolute; left: -10px; top: -10px; width: 24px; height: 24px; border-radius: 50%; background: var(--ember); box-shadow: 0 0 18px var(--ember); opacity: 0; }
+  .wire.teal i { background: var(--safe); box-shadow: 0 0 18px var(--safe); }
+  .wire.lit i { animation: fall var(--t, .9s) linear infinite; }
+  .wire.h.lit i { animation-name: go; }
+  .wire > span { position: absolute; left: 18px; top: 50%; transform: translateY(-50%); font: 700 var(--label)/1 var(--mono); letter-spacing: .06em; color: var(--muted); white-space: nowrap; }
+  @keyframes fall { 0% { opacity: 0; transform: translateY(0); } 15%, 85% { opacity: 1; } 100% { opacity: 0; transform: translateY(var(--len)); } }
+  @keyframes go { 0% { opacity: 0; transform: translateX(0); } 15%, 85% { opacity: 1; } 100% { opacity: 0; transform: translateX(var(--len)); } }
+
+  /* The play bar: large, for a finger */
+  #bar { position: absolute; left: 0; right: 0; bottom: 0; height: var(--bar-h); display: flex; align-items: center; gap: 22px; padding: 0 32px 18px; z-index: 10; background: var(--bg); border-top: 1px solid rgba(238, 241, 247, .1); }
+  #bar button { all: unset; cursor: pointer; }
+  #bar #play { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 10px; color: var(--text); }
+  #bar #play:hover { background: rgba(255, 255, 255, .08); }
+  #bar button:focus-visible { outline: 2px solid var(--ember); border-radius: 6px; }
+  #play svg { width: 34px; height: 34px; fill: currentColor; }
+  #dots { display: flex; flex: 1; gap: 10px; }
+  #dots button { flex: var(--w, 1); min-width: 0; }
+  #dots span { display: block; height: 8px; border-radius: 4px; background: rgba(255, 255, 255, .16); overflow: hidden; }
+  #dots span i { display: block; height: 100%; width: 0; background: var(--ember); }
+  #dots em { display: none; }
+  #stage #bar #pl-time { font-size: 30px; line-height: 64px; min-width: 110px; }
+  #stage #bar #pl-fs { width: 64px; height: 64px; } #stage #bar #pl-fs svg { width: 30px; height: 30px; }
+</style>
+</head>
+<body>
+<div id="stage">
+
+  <section class="full" data-ch="0">
+    <img class="logo" src="brand/ignitify-mark-dark.svg" alt="">
+    <div class="word" data-on="0,.4">Live <b>ingress</b></div>
+    <div class="sub" data-on="0,1.4">Ignitify · how a viewer<br>reaches a running VM</div>
+  </section>
+
+  <div id="frame">
+    <div id="kicker"></div>
+    <div id="title"></div>
+
+    <div class="state amber" data-on="2,.6-2,11">paths closed · 404</div>
+    <div class="state green" data-on="2,11-5,2.5">paths open</div>
+    <div class="state amber" data-on="5,2.5-5,8">paths closed · 404</div>
+    <div class="state grey" data-on="5,8">no route · 404</div>
+
+    
+    <div class="card" style="top:248px; height:260px" data-on="1,.4-2,0" data-lit="1,.4-1,4.5">
+      <div class="tag">task.yaml</div>
+<pre>execution:
+  network:
+    <b>type: bidirectional</b>
+    <b>inbound_port: 8080</b>
+    inbound_routes:
+      - prefix: /live/</pre>
+    </div>
+    <div class="card" style="top:528px; height:242px" data-on="1,4.5-2,0" data-lit="1,4.5-1,8.5">
+      <div class="tag">the public name of the task</div>
+      <div class="name"><span class="rid">3fa9c1d07e</span>--<br><span class="tid">0198c2f4-7b1e-7c3a-9d42-5e6f7a8b9c0d</span><br><span class="dom">.ignitify.app</span></div>
+      <div class="legend">
+        <div><b class="rid">route id</b> · 10 hex characters, from the deployment id</div>
+        <div><b class="tid">tenant id</b> · a UUID<b class="dom">base domain</b></div>
+      </div>
+    </div>
+    <div class="card" style="top:790px; height:178px" data-on="1,8.5-2,0" data-lit="1,8.5-1,12">
+      <div class="tag">one wildcard certificate</div>
+      <div class="big">*.ignitify.app</div>
+      <div class="note">It covers the public names of all tasks.</div>
+    </div>
+
+    
+    <div class="addr" data-on="2,.2"><div class="tag">address</div><span>https://<span class="rid">3fa9c1d07e</span>--<span class="tid">0198…</span><span class="dom">.ignitify.app</span>/live/</span></div>
+
+    <div class="n" style="left:394px; top:252px; width:272px; height:74px" data-on="3,2.5" data-lit="3,2.5-3,5"><b>Viewer</b><span>a browser</span></div>
+
+    <div class="zone" style="left:40px; top:372px; width:640px; height:140px" data-on="2,.2">
+      <div class="tag">control machine</div>
+      <div class="n" style="left:354px; top:20px; width:272px; height:100px" data-on="2,.4" data-lit="2,8-2,11;3,5-3,9"><b>Public ingress</b><span>public TLS ends here</span></div>
+      <div class="n" style="left:14px; top:20px; width:272px; height:100px" data-on="2,.4-3,0;5,4.5" data-lit="2,6-2,11;5,8-5,12"><b>Brain</b><span>makes the routes</span></div>
+      <div class="n bad" style="left:14px; top:20px; width:272px; height:46px" data-on="4,.6-5,0"><b>✕ no route · 404</b></div>
+      <div class="n bad" style="left:14px; top:74px; width:272px; height:46px" data-on="4,2.4-5,0"><b>✕ undeclared path · 404</b></div>
+    </div>
+
+    <div class="zone" style="left:40px; top:592px; width:640px; height:376px" data-on="2,.2">
+      <div class="tag" style="left:170px">fleet host</div>
+      <div class="n" style="left:354px; top:24px; width:272px; height:100px" data-on="2,.4" data-lit="2,8-2,11;3,9-3,13;4,10-4,14"><b>Host ingress</b><span>Host header → guest</span></div>
+      <div class="n" style="left:14px; top:24px; width:272px; height:100px" data-on="2,.4-3,0;5,4.5" data-lit="2,8-2,11;5,8-5,12"><b>Host daemon</b><span>writes the route files</span></div>
+      <div class="n lim" style="left:14px; top:24px; width:272px; height:46px" data-on="4,5-5,0"><b>100 req / s · then 429</b></div>
+      <div class="n lim" style="left:14px; top:78px; width:272px; height:46px" data-on="4,7-5,0"><b>64 in flight per vCPU</b></div>
+
+      <div class="box guest" style="left:354px; top:172px; width:272px; height:180px" data-on="2,.4-5,8">
+        <div class="tag">Guest VM</div>
+        <div class="n" style="left:12px; top:22px; width:244px; height:84px" data-on="2,.4" data-lit="2,4-2,8;3,13-3,18"><b>Task server</b><span>listens on port 8080</span></div>
+        <div class="n chip" style="left:12px; top:118px; width:244px; height:44px" data-on="2,5-3,0"><b>ctx.ready()</b></div>
+        <div class="n chip" style="left:12px; top:118px; width:244px; height:44px" data-on="3,.4-4,0"><b>ctx.callback.url</b></div>
+      </div>
+      <div class="n bad" style="left:14px; top:192px; width:272px; height:46px" data-on="4,10-5,0"><b>✕ others · dropped</b></div>
+      <div class="n ok" style="left:14px; top:250px; width:272px; height:46px" data-on="4,10-5,0"><b>✓ the host ingress</b></div>
+    </div>
+
+    
+    <div class="n hop" style="top:306px" data-on="3,2.5-4,0" data-lit="3,5-3,9"><b>Hop 1 · HTTPS</b></div>
+    <div class="n hop" style="top:530px" data-on="3,2.5-4,0" data-lit="3,9-3,13"><b>Hop 2 · mutual TLS</b></div>
+    <div class="n hop" style="top:729px" data-on="3,2.5-4,0" data-lit="3,13-3,18"><b>Hop 3 · port 8080</b></div>
+
+    
+    <div class="wire" style="left:528px; top:326px; height:66px; --len:66px" data-on="3,2.5" data-lit="3,5-4,0"><i></i></div>
+    <div class="wire" style="left:528px; top:492px; height:124px; --len:124px" data-on="3,2.5" data-lit="3,9-4,0"><i></i></div>
+    <div class="wire teal" style="left:528px; top:716px; height:70px; --len:70px" data-on="3,2.5-5,8" data-lit="3,13-4,0"><i></i></div>
+
+    
+    <div class="wire h" style="left:326px; top:440px; width:68px; --len:68px" data-on="2,6-3,0;5,8" data-lit="2,8-2,11;5,8-5,12"><i></i></div>
+    <div class="wire" style="left:188px; top:492px; height:124px; --len:124px" data-on="2,6-3,0;5,8" data-lit="2,6-2,11;5,8-5,12"><i></i><span>routes</span></div>
+    <div class="wire h" style="left:326px; top:664px; width:68px; --len:68px" data-on="2,8-3,0;5,8" data-lit="2,8-2,11;5,8-5,12"><i></i></div>
+
+    
+    <div class="cap" data-on="1,.5-1,4.5">A task asks for inbound traffic: the type <b>bidirectional</b> and an <b>inbound_port</b>.</div>
+    <div class="cap" data-on="1,4.5-1,8.5"><b>The platform makes the public name</b> from the deployment id and the tenant id.</div>
+    <div class="cap" data-on="1,8.5-2,0"><b>One wildcard certificate</b> covers the names of all tasks.</div>
+
+    <div class="cap" data-on="2,.5-2,4">The run starts on a new VM. <b>Its paths are closed:</b> the name gets 404.</div>
+    <div class="cap" data-on="2,4-2,6">The task starts its server, then calls <b>ctx.ready()</b>.</div>
+    <div class="cap" data-on="2,6-2,11"><b>The brain makes the routes.</b> The daemon writes them. Each proxy reloads, no restart.</div>
+    <div class="cap" data-on="2,11-3,0">Now the paths are open. No ready signal in 30 seconds: the run fails.</div>
+
+    <div class="cap" data-on="3,.5-3,5">The task reads <b>ctx.callback.url</b>. The stream integration makes the viewer link from it.</div>
+    <div class="cap" data-on="3,5-3,9"><b>Hop 1.</b> HTTPS to the public ingress. Public TLS ends there, not on a fleet host.</div>
+    <div class="cap" data-on="3,9-3,13"><b>Hop 2.</b> Mutual TLS to the fleet host of the VM. The public ingress never dials a guest.</div>
+    <div class="cap" data-on="3,13-4,0"><b>Hop 3.</b> The Host header picks the guest. The request goes to its inbound_port.</div>
+
+    <div class="cap" data-on="4,.5-4,5">A name with no route gets <b>404</b>. So does a path the task did not declare.</div>
+    <div class="cap" data-on="4,5-4,10"><b>Each route has limits.</b> Defaults: 100 requests a second, 64 in flight per vCPU.</div>
+    <div class="cap" data-on="4,10-5,0">On the host, <b>only the host ingress</b> can open a connection to a guest.</div>
+
+    <div class="cap" data-on="5,.5-5,4.5">The run is over and this VM is not pinned, so <b>its paths close</b>.</div>
+    <div class="cap" data-on="5,4.5-5,8">Then the VM is torn down.</div>
+    <div class="cap" data-on="5,8"><b>The brain sends the routes again.</b> This VM is not in them. The name gets 404.</div>
+  </div>
+
+  <section class="full" data-ch="6">
+    <img class="logo" src="brand/ignitify-mark-dark.svg" alt="">
+    <div class="tagline" data-on="6,0">One name. Two proxies.<br><b>Open after ready.<br>Gone after teardown.</b></div>
+    <div class="sub" data-on="6,0">Ignitify · Firecracker MicroVMs</div>
+  </section>
+
+  <div id="bar">
+    <button id="play" aria-label="Pause"></button>
+    <div id="dots"></div>
+  </div>
+</div>
+
+<script src="player.js"></script>
+<script>
+(() => {
+  // The same chapters, lengths and titles as ignitify-ingress.html.
+  const CHAPTERS = [
+    { label: 'Intro', dur: 4 },
+    { label: 'Name', dur: 12.5, kicker: 'Step 1 of 5', title: 'A public name' },
+    { label: 'Open', dur: 15, kicker: 'Step 2 of 5', title: 'The route opens' },
+    { label: 'Path', dur: 18, kicker: 'Step 3 of 5', title: 'A viewer comes in' },
+    { label: 'Guards', dur: 14, kicker: 'Step 4 of 5', title: 'The guards' },
+    { label: 'End', dur: 12.5, kicker: 'Step 5 of 5', title: 'The route closes' },
+    { label: 'Close', dur: 2 },
+  ];
+  const stage = document.getElementById('stage');
+  const frame = document.getElementById('frame');
+  const kicker = document.getElementById('kicker');
+  const title = document.getElementById('title');
+  const dots = document.getElementById('dots');
+  const playBtn = document.getElementById('play');
+  const fulls = [...stage.querySelectorAll('.full')];
+  const ICON = {
+    pause: '<svg viewBox="0 0 16 16"><rect x="3" y="2" width="4" height="12" rx="1"/><rect x="9" y="2" width="4" height="12" rx="1"/></svg>',
+    play: '<svg viewBox="0 0 16 16"><path d="M4 2.5v11a.5.5 0 0 0 .77.42l8.5-5.5a.5.5 0 0 0 0-.84l-8.5-5.5A.5.5 0 0 0 4 2.5z"/></svg>',
+    replay: '<svg viewBox="0 0 16 16"><path d="M8 3a5 5 0 1 1-4.6 3H1.3A7 7 0 1 0 8 1V0L4.5 2 8 4z"/></svg>',
+  };
+
+  // A moment is "chapter,seconds". An attribute holds intervals: "2,4-5,6;6,1" (an open end = for ever).
+  const CHAPTER_SPAN = 1000;
+  const moment = s => { const [c, t] = s.split(',').map(Number); return c * CHAPTER_SPAN + t; };
+  const intervals = s => s.split(';').map(part => { const [a, b] = part.split('-'); return [moment(a), b ? moment(b) : Infinity]; });
+  const within = (list, m) => list.some(([a, b]) => m >= a && m < b);
+  const timed = [...stage.querySelectorAll('[data-on]')].map(el => ({
+    el, on: intervals(el.dataset.on), lit: el.dataset.lit ? intervals(el.dataset.lit) : null,
+  }));
+
+  const fills = CHAPTERS.map((c, n) => {
+    const b = document.createElement('button');
+    b.style.setProperty('--w', c.dur);
+    b.setAttribute('aria-label', 'Go to: ' + c.label);
+    b.innerHTML = '<span><i></i></span><em>' + c.label + '</em>';
+    b.addEventListener('click', () => { show(n); setPlaying(true); });
+    dots.appendChild(b);
+    return { b, i: b.querySelector('i') };
+  });
+
+  let index = 0, elapsed = 0, playing = true, ended = false, last = performance.now();
+
+  function render() {
+    const c = CHAPTERS[index], m = index * CHAPTER_SPAN + elapsed / 1000;
+    for (const { el, on, lit } of timed) {
+      el.classList.toggle('on', within(on, m));
+      if (lit) el.classList.toggle('lit', within(lit, m));
+    }
+    fills.forEach((f, n) => {
+      f.i.style.width = n < index ? '100%' : n > index ? '0' : Math.min(100, elapsed / (c.dur * 1000) * 100) + '%';
+      f.b.classList.toggle('cur', n === index);
+    });
+    const state = ended ? 'replay' : playing ? 'pause' : 'play';
+    if (playBtn.dataset.state !== state) {
+      playBtn.dataset.state = state;
+      playBtn.innerHTML = ICON[state];
+      playBtn.setAttribute('aria-label', state[0].toUpperCase() + state.slice(1));
+    }
+  }
+
+  function show(n, atSec = 0) {
+    index = Math.max(0, Math.min(CHAPTERS.length - 1, n));
+    const c = CHAPTERS[index];
+    elapsed = atSec * 1000; ended = false;
+    fulls.forEach(f => f.classList.toggle('show', Number(f.dataset.ch) === index));
+    frame.classList.toggle('show', Boolean(c.title));
+    if (c.title) { kicker.textContent = c.kicker; title.textContent = c.title; }
+    render();
+  }
+
+  function setPlaying(p) { playing = p; stage.classList.toggle('paused', !p); render(); }
+  function toggle() {
+    if (ended) { show(0); setPlaying(true); return; }
+    setPlaying(!playing);
+  }
+
+  function tick(now) {
+    const dt = Math.min(100, now - last); last = now;
+    if (playing && !ended) {
+      elapsed += dt;
+      if (elapsed >= CHAPTERS[index].dur * 1000) {
+        if (index < CHAPTERS.length - 1) show(index + 1);
+        else { elapsed = CHAPTERS[index].dur * 1000; ended = true; }
+      }
+      render();
+    }
+    requestAnimationFrame(tick);
+  }
+
+  playBtn.addEventListener('click', toggle);
+  addEventListener('keydown', e => {
+    if (e.key === ' ') { e.preventDefault(); toggle(); }
+    else if (e.key === 'ArrowRight') { show(index + 1); setPlaying(true); }
+    else if (e.key === 'ArrowLeft') { show(index - 1); setPlaying(true); }
+    else if (e.key === 'Home' || e.key === 'r') { show(0); setPlaying(true); }
+  });
+
+  // "#4" opens at chapter 4. "#4,9" opens chapter 4 at second 9, paused (a still frame).
+  const [ch, sec] = location.hash.slice(1).split(',').map(Number);
+  if (ch && sec >= 0) { stage.classList.add('still'); show(ch - 1, sec); setPlaying(false); }
+  else show((ch || 1) - 1);
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

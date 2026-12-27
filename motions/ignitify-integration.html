@@ -116,6 +116,7 @@
   .ln { display: block; height: 21px; }
   .ln.add, .ln.you { height: 0; opacity: 0; overflow: hidden; transform: none; transition: height .4s var(--ease), opacity .4s ease, background 2.4s ease 1s; margin: 0 -12px; padding: 0 12px; }
   .ln.add.on, .ln.you.on { height: 21px; opacity: 1; }
+  .ln.gone:not(.on) { opacity: 1; transform: none; }   /* a removed line shows until its removal */
   .ln.gone { overflow: hidden; transition: height .4s var(--ease), opacity .4s ease; }
   .ln.gone.on { height: 0; opacity: 0; }
   .ln.add { color: var(--safe); background: rgba(63, 214, 184, .22); }

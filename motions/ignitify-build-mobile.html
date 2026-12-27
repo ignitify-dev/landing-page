@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="facts" content="boot.code-read-only boot.packages-optional boot.packages-read-only build.brain-relays-image build.bundle
+  build.cache-ceiling build.cli-uploads-source build.daemon-verified-copy build.deadline build.egress-allowlist
+  build.failed-names-stage build.host-checks-digest build.host-fetches-images build.in-microvm
+  build.install-from-lockfile build.lost-vm-retried build.output-attested build.package-cache build.packages-image
+  build.packages-job-first build.prepush build.row-and-job-one-transaction build.same-content-no-build
+  build.secrets-need-attested-images build.smoke-boot build.source-published build.states build.store-brain-writes
+  build.store-by-content-hash build.tenant-steps-isolated build.vm-shape cli.task-deploy cli.task-deploy-output
+  platform.postgres-shared teardown.kept-on-purpose">
+<title>Ignitify: build and deploy in brief (phone)</title>
+<link rel="icon" href="brand/favicon.svg">
+<style>
+  /* The phone version of ignitify-build.html: the same chapters, captions and timing, upright
+     (720 x 1280). Each chapter shows only the parts its step uses, stacked top to bottom, with
+     shorter titles and captions and larger boxes. The look is the same: dark panels, ember for the
+     active path, teal for the artefact store and checked images, gold for the build VM. */
+  :root {
+    --bg: #0a0c11; --panel: #12161f; --line: #2a3142;
+    --text: #eef1f7; --muted: #8d97ad;
+    --ember: #ff6b2c; --ember-soft: #ffb089; --safe: #3fd6b8; --warn: #f2c04e; --threat: #ff4d5e; --gold: #e0b64f;
+    --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+    --ease: cubic-bezier(.2, .7, .2, 1);
+    /* Type sizes on the 720 px stage (it shows at about half size on a phone) */
+    --fs-head: 54px; --fs-cap: 36px; --fs-node: 30px; --fs-chip: 26px; --fs-label: 22px;
+    /* Wires and their moving dots */
+    --wire: 4px; --dot: 22px; --dot-off: -9px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: #05060a; overflow: hidden; }
+  body { font-family: var(--sans); color: var(--text); }
+
+  #stage {
+    position: absolute; left: 50%; top: 50%; width: 720px; height: 1280px; overflow: hidden;
+    background:
+      radial-gradient(700px 600px at 100% -5%, rgba(255, 107, 44, .12), transparent 60%),
+      radial-gradient(600px 600px at 0% 100%, rgba(63, 214, 184, .07), transparent 60%),
+      var(--bg);
+  }
+  #stage.still * { transition: none !important; }
+  #stage.paused * { animation-play-state: paused !important; }
+
+  /* Timed elements: the script adds .on (visible) and .lit (active) from data-on / data-lit */
+  [data-on] { opacity: 0; transform: translateY(10px) scale(.98); transition: opacity .6s ease, transform .6s var(--ease), border-color .4s ease, box-shadow .4s ease; }
+  [data-on].on { opacity: 1; transform: none; }
+
+  /* Intro and close */
+  .full { position: absolute; inset: 0 48px 120px; display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+  .full.show { display: flex; }
+  .logo { width: 170px; height: 170px; filter: drop-shadow(0 0 30px rgba(255, 107, 44, .35)); }
+  .word { margin-top: 34px; font-size: 84px; font-weight: 800; letter-spacing: -.04em; line-height: 1.05; }
+  .word b { color: var(--ember); font-weight: inherit; }
+  .tagline { margin-top: 34px; font-size: 48px; font-weight: 500; line-height: 1.3; text-wrap: balance; }
+  .tagline b { color: var(--ember); font-weight: 600; }
+  .sub { margin-top: 34px; font: 500 var(--fs-label)/1.6 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+
+  /* Head: the step, the title and the status of the deployment */
+  #frame { position: absolute; inset: 0; display: none; }
+  #frame.show { display: block; }
+  #kicker { position: absolute; left: 40px; top: 52px; font: 600 var(--fs-label)/1 var(--mono); letter-spacing: .18em; color: var(--ember); text-transform: uppercase; }
+  #title { position: absolute; left: 40px; right: 40px; top: 92px; font-size: var(--fs-head); font-weight: 800; letter-spacing: -.03em; line-height: 1.08; }
+  .state { position: absolute; right: 40px; top: 38px; height: 48px; padding: 0 20px; border: 2px solid var(--line); border-radius: 999px; background: var(--panel); display: flex; align-items: center; gap: 12px; font: 700 var(--fs-label)/1 var(--mono); letter-spacing: .08em; }
+  .state::before { content: ""; width: 12px; height: 12px; border-radius: 50%; background: currentColor; box-shadow: 0 0 12px currentColor; }
+  .state.amber { color: var(--warn); } .state.green { color: var(--safe); }
+
+  /* Caption: one at a time, at most three lines */
+  .cap { position: absolute; left: 40px; right: 40px; top: 930px; font-size: var(--fs-cap); line-height: 1.25; color: var(--ember-soft); text-wrap: balance; }
+  .cap b { color: var(--text); font-weight: 600; }
+
+  /* Rows and columns of the stacked layout */
+  .cf { left: 40px; width: 640px; } .cl { left: 40px; width: 300px; } .cr { left: 380px; width: 300px; }
+  .y-top { top: 200px; height: 200px; }
+  .y-b { top: 440px; height: 90px; }
+  .y-low { top: 570px; height: 320px; }
+
+  /* A node: one part of the system */
+  .tag { position: absolute; left: 20px; top: 16px; font: 600 var(--fs-label)/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; }
+  .n { position: absolute; border: 2px solid var(--line); border-radius: 18px; background: var(--panel); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 6px; padding: 0 16px; }
+  .n b { font-size: var(--fs-node); }
+  .n span { font-size: var(--fs-label); line-height: 1.25; color: var(--muted); text-wrap: balance; }
+  .n.sm b { font-size: var(--fs-chip); }
+  .n.lit { border-color: var(--ember); box-shadow: 0 0 34px rgba(255, 107, 44, .32); }
+  .n.ok { border-color: rgba(63, 214, 184, .6); } .n.ok b { color: var(--safe); }
+  .n.bad { border-color: rgba(255, 77, 94, .55); } .n.bad b { color: var(--threat); }
+  .n.teal { border-color: rgba(63, 214, 184, .6); }
+  /* One line in a panel: a step of the build */
+  .box > .n { left: 20px; right: 20px; height: 56px; } .box > .n b { font-size: var(--fs-chip); }
+
+  /* A panel, a machine */
+  .box { position: absolute; border: 2px solid var(--line); border-radius: 20px; background: rgba(18, 22, 31, .7); }
+  .box > .tag { color: var(--muted); }
+  .box.lit { border-color: var(--ember); box-shadow: 0 0 34px rgba(255, 107, 44, .32); }
+  .box.teal { border-color: rgba(63, 214, 184, .6); } .box.teal > .tag { color: var(--safe); }
+  .box.gold { border-color: var(--gold); } .box.gold > .tag { color: var(--gold); }
+  .zone { position: absolute; left: 20px; width: 680px; border: 2px dashed var(--line); border-radius: 22px; }
+  .zone > .tag { top: -11px; background: var(--bg); padding: 0 10px; color: var(--muted); }
+  .zone.tr > .tag { left: auto; right: 20px; }
+  .zone.tm > .tag { left: 240px; }   /* between the two wires that enter from above */
+
+  /* A chip: one image, one row or one limit, inside a panel (inner width 636 px) */
+  .chip { position: absolute; height: 56px; padding: 0 12px; border: 2px solid var(--line); border-radius: 12px; background: #0d1017; display: flex; align-items: center; justify-content: center; font: 600 24px/1 var(--mono); color: var(--text); white-space: nowrap; }
+  .chip.lit { border-color: var(--ember); color: var(--ember-soft); }
+  .chip.ok { border-color: rgba(63, 214, 184, .6); color: var(--safe); }
+  .chip.dim { color: var(--muted); }
+  .chip.full { left: 20px; right: 20px; }
+  .chip.l { left: 20px; width: 290px; } .chip.r { right: 20px; width: 290px; }
+  .chip.t1 { left: 20px; width: 188px; } .chip.t2 { left: 224px; width: 188px; } .chip.t3 { left: 428px; width: 188px; }
+
+  /* The terminal on your machine */
+  .term { position: absolute; border: 2px solid var(--line); border-radius: 18px; background: #07090d; padding: 52px 20px 14px; font: 500 var(--fs-label)/1.6 var(--mono); color: var(--muted); }
+  .term > .tag { color: var(--muted); }
+  .term p { white-space: nowrap; }
+  .term p b { color: var(--text); font-weight: 600; }
+
+  /* Wires: a line with a dot that runs along it while the wire is lit */
+  .wire { position: absolute; width: var(--wire); background: var(--line); }
+  .wire i { position: absolute; left: var(--dot-off); top: var(--dot-off); width: var(--dot); height: var(--dot); border-radius: 50%; background: var(--ember); box-shadow: 0 0 16px var(--ember); opacity: 0; }
+  .wire.teal i { background: var(--safe); box-shadow: 0 0 16px var(--safe); }
+  .wire.lit i { animation: fall var(--t, .9s) linear infinite; }
+  .wire.up i { top: auto; bottom: var(--dot-off); }
+  .wire.up.lit i { animation-name: rise; }
+  @keyframes fall { 0% { opacity: 0; transform: translateY(0); } 15%, 85% { opacity: 1; } 100% { opacity: 0; transform: translateY(var(--len)); } }
+  @keyframes rise { 0% { opacity: 0; transform: translateY(0); } 15%, 85% { opacity: 1; } 100% { opacity: 0; transform: translateY(calc(-1 * var(--len))); } }
+
+  /* The play bar: large, for a finger */
+  #bar { position: absolute; left: 0; right: 0; bottom: 0; height: 120px; display: flex; align-items: center; gap: 22px; padding: 0 32px 18px; z-index: 10; background: var(--bg); border-top: 1px solid rgba(238, 241, 247, .1); }
+  #bar button { all: unset; cursor: pointer; }
+  #bar #play { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 10px; color: var(--text); }
+  #bar #play:hover { background: rgba(255, 255, 255, .08); }
+  #bar button:focus-visible { outline: 2px solid var(--ember); border-radius: 6px; }
+  #play svg { width: 34px; height: 34px; fill: currentColor; }
+  #dots { display: flex; flex: 1; gap: 10px; }
+  #dots button { flex: var(--w, 1); min-width: 0; }
+  #dots span { display: block; height: 8px; border-radius: 4px; background: rgba(255, 255, 255, .14); overflow: hidden; }
+  #dots span i { display: block; height: 100%; width: 0; background: var(--ember); }
+  #dots em { display: none; }
+  #stage #bar #pl-time { font-size: 30px; line-height: 64px; min-width: 110px; }
+  #stage #bar #pl-fs { width: 64px; height: 64px; } #stage #bar #pl-fs svg { width: 30px; height: 30px; }
+</style>
+</head>
+<body>
+<div id="stage">
+
+  <section class="full" data-ch="0">
+    <img class="logo" src="brand/ignitify-mark-dark.svg" alt="">
+    <div class="word" data-on="0,.4">From source to <b>image</b></div>
+    <div class="sub" data-on="0,1.4">Ignitify · build and deploy, in five steps</div>
+  </section>
+
+  <div id="frame">
+    <div id="kicker"></div>
+    <div id="title"></div>
+
+    <div class="state amber" data-on="1,8-4,7.4">deployment · BUILDING</div>
+    <div class="state green" data-on="4,7.4">deployment · READY</div>
+
+    
+    <div class="term cf y-top" data-on="1,.3-2,0">
+      <div class="tag">your machine</div>
+      <p data-on="1,.6"><b>$ ignitify task:deploy thumbs</b></p>
+      <p data-on="1,1.4">Uploading thumbs (3.1 KiB)</p>
+      <p data-on="1,9.2">Building image</p>
+      <p data-on="1,9.2">019a7c1e-2f60-7b17-9a55-1c8e3f9c2a41</p>
+    </div>
+    <div class="wire" style="left:188px; top:400px; height:40px; --len:40px" data-on="1,.6-2,0" data-lit="1,1.4-1,4"><i></i></div>
+    <div class="n ok cf" style="top:590px; height:150px" data-on="1,4-1,7.6"><b>Same content, READY</b><span>used again · no new build</span></div>
+    <div class="wire" style="left:188px; top:530px; height:40px; --len:40px" data-on="1,7.6-2,0" data-lit="1,7.6-1,12"><i></i></div>
+    <div class="box cf" style="top:570px; height:200px" data-on="1,7.6-2,0">
+      <div class="tag">PostgreSQL · one transaction</div>
+      <div class="chip full" style="top:56px" data-on="1,8" data-lit="1,8-1,12">deployment row</div>
+      <div class="chip full" style="top:128px" data-on="1,8.6" data-lit="1,8.6-1,12">build job</div>
+    </div>
+
+    
+    <div class="n cl y-b" data-on="1,.5-3,0;4,0-5,0" data-lit="1,1.4-1,4;1,7.6-1,12;2,.4-2,7.6;4,3.8-4,7.4"><b>Brain</b><span>decides · never builds</span></div>
+    <div class="box teal cf y-top" data-on="2,.4-3,0;4,0-5,0">
+      <div class="tag">Artefact store · by content hash</div>
+      <div class="chip l" style="top:56px" data-on="2,1.4" data-lit="2,1.4-2,4">source image</div>
+      <div class="chip ok r" style="top:56px" data-on="4,5.8" data-lit="4,5.8-4,7.4">code image</div>
+      <div class="chip dim full" style="top:128px" data-on="2,11.4">packages image · some tasks</div>
+    </div>
+    <div class="wire teal up" style="left:188px; top:400px; height:40px; --len:40px" data-on="2,.4-3,0;4,0-5,0" data-lit="2,1.4-2,4;4,3.8-4,7.4"><i></i></div>
+
+    
+    <div class="zone tr y-low" data-on="2,4.2-3,0;4,0-5,0"><div class="tag">fleet host</div></div>
+    <div class="wire" style="left:188px; top:530px; height:70px; --len:70px" data-on="2,4.2-3,0" data-lit="2,4.2-2,7.6"><i></i></div>
+    <div class="wire teal up" style="left:188px; top:530px; height:70px; --len:70px" data-on="4,.8-5,0" data-lit="4,3.8-4,7.4"><i></i></div>
+    <div class="box gold cf" style="top:600px; height:150px" data-on="2,4.8-3,0">
+      <div class="tag">Build MicroVM</div>
+      <div class="chip t1" style="top:62px" data-on="2,7.6">2 vCPU</div>
+      <div class="chip t2" style="top:62px" data-on="2,8.1">2048 MiB</div>
+      <div class="chip t3" style="top:62px" data-on="2,8.6">15 min</div>
+    </div>
+    <div class="n cf" style="top:600px; height:110px" data-on="4,.8-5,0" data-lit="4,.8-4,3.8"><b>Host daemon</b><span>hashes the image · signs the digest</span></div>
+    <div class="n bad sm cl" style="top:740px; height:130px" data-on="4,10.6-5,0"><b>Build fails → FAILED</b><span>the reason names the stage</span></div>
+    <div class="n sm cr" style="top:740px; height:130px" data-on="4,12-5,0"><b>Build VM lost</b><span>tried again · 3 build VMs at most</span></div>
+
+    
+    <div class="zone" style="top:200px; height:570px" data-on="3,0-4,0"><div class="tag">fleet host</div></div>
+    <div class="box gold cf" style="top:230px; height:360px" data-on="3,0-4,0" data-lit="3,.4-3,3.6">
+      <div class="tag">Build MicroVM</div>
+      <div class="chip t1" style="top:56px">2 vCPU</div>
+      <div class="chip t2" style="top:56px">2048 MiB</div>
+      <div class="chip t3" style="top:56px">15 min</div>
+      <div class="n" style="top:136px" data-on="3,6.8" data-lit="3,6.8-3,8.2"><b>Install from the lockfile</b></div>
+      <div class="n" style="top:208px" data-on="3,8.2" data-lit="3,8.2-3,9.6"><b>Bundle · a Node task</b></div>
+      <div class="n" style="top:280px" data-on="3,9.6" data-lit="3,9.6-3,12"><b>Smoke boot · start the task once</b></div>
+    </div>
+    <div class="n cl" style="top:630px; height:110px" data-on="3,3.6-4,0" data-lit="3,3.6-3,5"><b>Package cache</b><span>on this host</span></div>
+    <div class="n cr" style="top:630px; height:110px" data-on="3,5-4,0" data-lit="3,5-3,6.8"><b>Allow list</b><span>registries + your hosts</span></div>
+
+    
+    <div class="n cl" style="top:200px; height:90px" data-on="5,0-6,0" data-lit="5,.4-5,3.8"><b>Brain</b><span>decides · never builds</span></div>
+    <div class="n teal cr" style="top:200px; height:90px" data-on="5,0-6,0"><b>Artefact store</b><span>by content hash</span></div>
+    <div class="zone tm" style="top:330px; height:560px" data-on="5,0-6,0"><div class="tag">fleet host</div></div>
+    <div class="wire" style="left:188px; top:290px; height:70px; --len:70px" data-on="5,.4-6,0" data-lit="5,.4-5,3.8"><i></i></div>
+    <div class="wire teal" style="left:528px; top:290px; height:70px; --len:70px" data-on="5,3.8-6,0" data-lit="5,3.8-5,7.2"><i></i></div>
+    <div class="n cl" style="top:360px; height:130px" data-on="5,.4-6,0" data-lit="5,.4-5,7.2"><b>Host agent</b><span>pulls by digest · checks the hash</span></div>
+    <div class="n cr" style="top:360px; height:130px" data-on="5,3.8-6,0" data-lit="5,3.8-5,7.2"><b>Image cache</b><span>limit 200 GiB · stays after a VM is gone</span></div>
+    <div class="n cf" style="top:520px; height:100px" data-on="5,7.2-6,0" data-lit="5,7.2-5,8.4"><b>Host daemon</b><span>its own copy · hashed again</span></div>
+    <div class="box teal cf" style="top:650px; height:210px" data-on="5,8.4-6,0">
+      <div class="tag">Run MicroVM</div>
+      <div class="chip ok full" style="top:62px" data-on="5,8.8">code · read-only</div>
+      <div class="chip ok full" style="top:132px" data-on="5,9.2">packages · read-only</div>
+    </div>
+
+    
+    <div class="cap" data-on="1,.5-1,4">The CLI uploads the task source to a brain.</div>
+    <div class="cap" data-on="1,4-1,7.6"><b>Same content, and that deployment is READY?</b> The brain uses it again. No new build.</div>
+    <div class="cap" data-on="1,7.6-2,.4"><b>New content:</b> the brain writes the deployment row and the build job in one transaction.</div>
+    <div class="cap" data-on="2,.4-2,4.2">The brain packs the source into an image and puts it in the artefact store.</div>
+    <div class="cap" data-on="2,4.2-2,7.6"><b>Then it starts a build MicroVM on a fleet host.</b> The brain never builds.</div>
+    <div class="cap" data-on="2,7.6-2,10.6">By default, a build VM has 2 vCPUs, 2048 MiB of memory and 15 minutes.</div>
+    <div class="cap" data-on="2,10.6-3,.4"><b>New system packages?</b> A packages build runs first. The code build follows it.</div>
+    <div class="cap" data-on="3,.4-3,3.6"><b>The tenant's build steps run here,</b> with the isolation of a task.</div>
+    <div class="cap" data-on="3,3.6-3,6.8">Packages come through a package cache on the host. The internet is an allow list.</div>
+    <div class="cap" data-on="3,6.8-3,9.6">The build installs the dependencies from the lockfile. It bundles a Node task.</div>
+    <div class="cap" data-on="3,9.6-4,.4"><b>Then a test:</b> the build starts the task one time.</div>
+    <div class="cap" data-on="4,.4-4,3.8">The build VM is done. <b>The host daemon hashes the image and signs the digest.</b></div>
+    <div class="cap" data-on="4,3.8-4,7.4">The brain checks the signature and copies the image into the store, as its one writer.</div>
+    <div class="cap" data-on="4,7.4-4,10.6"><b>The deployment is READY.</b> The store keeps the image by its content hash.</div>
+    <div class="cap" data-on="4,10.6-5,.4">A failed build makes the deployment FAILED. A build that loses its VM is tried again.</div>
+    <div class="cap" data-on="5,.4-5,3.8"><b>At READY, the brain tells each active host to fetch the image.</b> Best effort.</div>
+    <div class="cap" data-on="5,3.8-5,7.2">A host without the image fetches it when a run needs it. <b>Only the right hash is kept.</b></div>
+    <div class="cap" data-on="5,7.2-5,10.6">The daemon hashes its own copy. The run VM mounts <b>the drives read-only</b>.</div>
+    <div class="cap" data-on="5,10.6"><b>Secrets go only to a VM that booted from the images of its run.</b></div>
+  </div>
+
+  <section class="full" data-ch="6">
+    <img class="logo" src="brand/ignitify-mark-dark.svg" alt="">
+    <div class="tagline" data-on="6,0">Built in a VM. Named by its hash.<br><b>Checked on the host.</b></div>
+    <div class="sub" data-on="6,0">Ignitify · build and deploy</div>
+  </section>
+
+  <div id="bar">
+    <button id="play" aria-label="Pause"></button>
+    <div id="dots"></div>
+  </div>
+</div>
+
+<script src="player.js"></script>
+<script>
+(() => {
+  // The same chapters and seconds as ignitify-build.html; the titles are shorter for the phone.
+  const CHAPTERS = [
+    { label: 'Intro', dur: 4 },
+    { label: 'Upload', dur: 12, kicker: 'Step 1 of 5', title: 'Upload' },
+    { label: 'Build VM', dur: 13, kicker: 'Step 2 of 5', title: 'A VM for the build' },
+    { label: 'Build', dur: 12, kicker: 'Step 3 of 5', title: 'Inside the build VM' },
+    { label: 'Ready', dur: 14, kicker: 'Step 4 of 5', title: 'To READY' },
+    { label: 'Hosts', dur: 14, kicker: 'Step 5 of 5', title: 'On a fleet host' },
+    { label: 'Close', dur: 2 },
+  ];
+  const stage = document.getElementById('stage');
+  const frame = document.getElementById('frame');
+  const kicker = document.getElementById('kicker');
+  const title = document.getElementById('title');
+  const dots = document.getElementById('dots');
+  const playBtn = document.getElementById('play');
+  const fulls = [...stage.querySelectorAll('.full')];
+  const ICON = {
+    pause: '<svg viewBox="0 0 16 16"><rect x="3" y="2" width="4" height="12" rx="1"/><rect x="9" y="2" width="4" height="12" rx="1"/></svg>',
+    play: '<svg viewBox="0 0 16 16"><path d="M4 2.5v11a.5.5 0 0 0 .77.42l8.5-5.5a.5.5 0 0 0 0-.84l-8.5-5.5A.5.5 0 0 0 4 2.5z"/></svg>',
+    replay: '<svg viewBox="0 0 16 16"><path d="M8 3a5 5 0 1 1-4.6 3H1.3A7 7 0 1 0 8 1V0L4.5 2 8 4z"/></svg>',
+  };
+
+  // A moment is "chapter,seconds". An attribute holds intervals: "2,4-5,6;6,1" (an open end = for ever).
+  const CHAPTER_SPAN = 1000;
+  const moment = s => { const [c, t] = s.split(',').map(Number); return c * CHAPTER_SPAN + t; };
+  const intervals = s => s.split(';').map(part => { const [a, b] = part.split('-'); return [moment(a), b ? moment(b) : Infinity]; });
+  const within = (list, m) => list.some(([a, b]) => m >= a && m < b);
+  const timed = [...stage.querySelectorAll('[data-on]')].map(el => ({
+    el, on: intervals(el.dataset.on), lit: el.dataset.lit ? intervals(el.dataset.lit) : null,
+  }));
+
+  const fills = CHAPTERS.map((c, n) => {
+    const b = document.createElement('button');
+    b.style.setProperty('--w', c.dur);
+    b.setAttribute('aria-label', 'Go to: ' + c.label);
+    b.innerHTML = '<span><i></i></span><em>' + c.label + '</em>';
+    b.addEventListener('click', () => { show(n); setPlaying(true); });
+    dots.appendChild(b);
+    return { b, i: b.querySelector('i') };
+  });
+
+  let index = 0, elapsed = 0, playing = true, ended = false, last = performance.now();
+
+  function render() {
+    const c = CHAPTERS[index], m = index * CHAPTER_SPAN + elapsed / 1000;
+    for (const { el, on, lit } of timed) {
+      el.classList.toggle('on', within(on, m));
+      if (lit) el.classList.toggle('lit', within(lit, m));
+    }
+    fills.forEach((f, n) => {
+      f.i.style.width = n < index ? '100%' : n > index ? '0' : Math.min(100, elapsed / (c.dur * 1000) * 100) + '%';
+      f.b.classList.toggle('cur', n === index);
+    });
+    const state = ended ? 'replay' : playing ? 'pause' : 'play';
+    if (playBtn.dataset.state !== state) {
+      playBtn.dataset.state = state;
+      playBtn.innerHTML = ICON[state];
+      playBtn.setAttribute('aria-label', state[0].toUpperCase() + state.slice(1));
+    }
+  }
+
+  function show(n, atSec = 0) {
+    index = Math.max(0, Math.min(CHAPTERS.length - 1, n));
+    const c = CHAPTERS[index];
+    elapsed = atSec * 1000; ended = false;
+    fulls.forEach(f => f.classList.toggle('show', Number(f.dataset.ch) === index));
+    frame.classList.toggle('show', Boolean(c.title));
+    if (c.title) { kicker.textContent = c.kicker; title.textContent = c.title; }
+    render();
+  }
+
+  function setPlaying(p) { playing = p; stage.classList.toggle('paused', !p); render(); }
+  function toggle() {
+    if (ended) { show(0); setPlaying(true); return; }
+    setPlaying(!playing);
+  }
+
+  function tick(now) {
+    const dt = Math.min(100, now - last); last = now;
+    if (playing && !ended) {
+      elapsed += dt;
+      if (elapsed >= CHAPTERS[index].dur * 1000) {
+        if (index < CHAPTERS.length - 1) show(index + 1);
+        else { elapsed = CHAPTERS[index].dur * 1000; ended = true; }
+      }
+      render();
+    }
+    requestAnimationFrame(tick);
+  }
+
+  playBtn.addEventListener('click', toggle);
+  addEventListener('keydown', e => {
+    if (e.key === ' ') { e.preventDefault(); toggle(); }
+    else if (e.key === 'ArrowRight') { show(index + 1); setPlaying(true); }
+    else if (e.key === 'ArrowLeft') { show(index - 1); setPlaying(true); }
+    else if (e.key === 'Home' || e.key === 'r') { show(0); setPlaying(true); }
+  });
+
+  // "#4" opens at chapter 4. "#4,9" opens chapter 4 at second 9, paused (a still frame).
+  const [ch, sec] = location.hash.slice(1).split(',').map(Number);
+  if (ch && sec >= 0) { stage.classList.add('still'); show(ch - 1, sec); setPlaying(false); }
+  else show((ch || 1) - 1);
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,518 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="facts" content="boot.code-read-only boot.network-none-no-eth0 boot.own-kernel boot.scratch-private build.cli-uploads-source build.in-microvm
+  control.agent-daemon-unix-socket control.brain-never-touches-vm control.daemon-local-only control.daemon-privileged control.guest-dials-vsock control.not-on-network
+  control.relay-path control.spawn-via-agent guest.no-new-privs guest.pulls-work guest.seccomp-no-vsock guest.sends-result
+  guest.supervisor-pid1 guest.task-uid jail.cgroup-leaf jail.chroot-path jail.no-capabilities jail.uid-per-vm
+  network.no-guest-to-guest network.no-host network.no-metadata network.types platform.agent-only-networked platform.brain-admits-places-settles
+  platform.brain-agent-mtls platform.cli-api-key platform.cli-https platform.firecracker platform.postgres-shared platform.runtimes
+  platform.two-brains run.admit-quota-locked run.no-overbooking run.payload run.reserve-before-boot run.result-stored
+  slot.guest-address teardown.daemon-kills-and-erases teardown.reaper-old-images teardown.reaper-stuck-runs teardown.stores-bounded warm.hot-ttl
+  warm.no-new-boot warm.one-shot-destroyed warm.same-boot-shape warm.same-tenant-same-deployment warm.stays-after-run">
+<title>Ignitify in motion (phone)</title>
+<link rel="icon" href="brand/favicon.svg">
+<style>
+  /* The phone version of ignitify.html: the same scenes, headlines, captions and timing, upright
+     (720 x 1280), with shorter text, larger shapes and the diagrams stacked top to bottom.
+     The look is the same: dark panels with thin outlines; ember = the platform and the request,
+     green = safe and the result, red = the threat. */
+  :root {
+    --bg: #0a0c11;
+    --panel: #12161f;
+    --panel-2: #181d29;
+    --line: #2a3142;
+    --text: #eef1f7;
+    --muted: #8d97ad;
+    --ember: #ff6b2c;
+    --ember-soft: #ffb089;
+    --safe: #3fd6b8;
+    --threat: #ff4d5e;
+    --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+    --ease: cubic-bezier(.2, .7, .2, 1);
+    /* Phone sizes: the stage shows at about half size, so nothing is under 22 px here. */
+    --pad: 52px;          /* the side margin; content is 720 - 2 x 52 = 616 px wide */
+    --t-label: 22px;      /* mono tags, kickers, hop names */
+    --t-small: 22px;      /* the second line inside a box */
+    --t-body: 23px;       /* muted body text in cards and steps */
+    --t-cap: 30px;        /* captions, bullets and the closing line of a scene */
+    --t-box: 28px;        /* the bold name inside a box */
+    --bar: 120px;         /* the play bar at the bottom */
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: #05060a; overflow: hidden; }
+  body { font-family: var(--sans); color: var(--text); }
+
+  /* The stage is a fixed 720 x 1280 canvas, scaled to the window. */
+  #stage {
+    position: absolute; left: 50%; top: 50%;
+    width: 720px; height: 1280px;
+    transform-origin: center center;
+    background:
+      radial-gradient(700px 700px at 95% -5%, rgba(255, 107, 44, .13), transparent 60%),
+      radial-gradient(600px 700px at 0% 100%, rgba(63, 214, 184, .08), transparent 60%),
+      var(--bg);
+    overflow: hidden;
+  }
+  #stage::before { /* faint grid */
+    content: ""; position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(255, 255, 255, .025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, .025) 1px, transparent 1px);
+    background-size: 40px 40px;
+    mask-image: radial-gradient(closest-side at 50% 50%, #000 40%, transparent 100%);
+    -webkit-mask-image: radial-gradient(closest-side at 50% 50%, #000 40%, transparent 100%);
+  }
+  #stage.paused * { animation-play-state: paused !important; }
+
+  .scene { position: absolute; inset: 0; opacity: 0; visibility: hidden; transition: opacity .45s ease, visibility 0s .45s; }
+  .scene.on { opacity: 1; visibility: visible; transition: opacity .45s ease; }
+
+  /* Every animated element: hidden until its scene is on, then enters after --d seconds. */
+  .a { opacity: 0; }
+  .scene.on .a { animation: rise .8s var(--ease) both; animation-delay: calc(var(--d, 0) * 1s); }
+  .scene.on .a.fade { animation-name: fade; }
+  .scene.on .a.pop { animation-name: pop; }
+  /* A caption that gives way to the next one leaves at --u seconds. */
+  .scene.on .a.until { animation: rise .8s var(--ease) both, out .3s ease forwards; animation-delay: calc(var(--d) * 1s), calc(var(--u) * 1s); }
+  @keyframes rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+  @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes pop { from { opacity: 0; transform: scale(.86); } to { opacity: 1; transform: none; } }
+  @keyframes out { to { opacity: 0; } }
+
+  .kicker { font: 600 var(--t-label)/1 var(--mono); letter-spacing: .16em; color: var(--ember); text-transform: uppercase; }
+  .head { position: absolute; left: var(--pad); top: 58px; right: var(--pad); }
+  .head h2 { margin-top: 18px; font-size: 54px; line-height: 1.08; font-weight: 800; letter-spacing: -.03em; text-wrap: balance; }
+  .head h2 em { font-style: normal; color: var(--ember); }
+  .box { position: absolute; border: 2px solid var(--line); border-radius: 18px; background: var(--panel); }
+  .tag { font: 600 var(--t-label)/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+  .wide { left: var(--pad); width: calc(720px - 2 * var(--pad)); }
+  /* The closing line of a scene, under the diagram. */
+  .foot { position: absolute; left: var(--pad); right: var(--pad); font-size: var(--t-cap); line-height: 1.3; color: var(--ember-soft); text-align: center; text-wrap: balance; }
+
+  /* ---------- Scene 1 and 8: title and close ---------- */
+  .center { position: absolute; inset: 0 40px var(--bar); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+  .lockup { height: 220px; }
+  .tagline { margin-top: 26px; font-size: 46px; line-height: 1.15; font-weight: 600; letter-spacing: -.02em; text-wrap: balance; }
+  .tagline b { color: var(--ember); font-weight: 700; }
+  .sub { margin-top: 26px; max-width: 560px; font: 500 var(--t-label)/1.5 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+  .chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
+  .center .chips { margin-top: 40px; }
+  .chip { padding: 14px 22px; border: 2px solid var(--line); border-radius: 999px; background: var(--panel); font: 600 24px/1 var(--mono); color: var(--text); }
+  .chip.safe { border-color: rgba(63, 214, 184, .5); color: var(--safe); }
+
+  /* ---------- Scene 2: the problem ---------- */
+  .host { top: 320px; height: 380px; background: rgba(18, 22, 31, .7); }
+  .host > .tag { position: absolute; left: 24px; top: -34px; }
+  .tenant { top: 28px; width: 176px; height: 150px; background: var(--panel-2); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
+  .tenant b { font-size: var(--t-box); }
+  .tenant span { font: 500 var(--t-small)/1 var(--mono); color: var(--muted); }
+  .kernel { left: 20px; right: 20px; bottom: 20px; height: 76px; background: var(--panel-2); display: flex; align-items: center; justify-content: center; font: 600 var(--t-label)/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+  .cred { left: 20px; right: 20px; bottom: 116px; height: 50px; border-style: dashed; background: transparent; display: flex; align-items: center; justify-content: center; font: 500 var(--t-small)/1 var(--mono); color: var(--muted); }
+  .scene.on .bad { animation: rise .8s var(--ease) both, turnBad .6s ease 2.6s forwards; animation-delay: calc(var(--d) * 1s), 2.6s; }
+  @keyframes turnBad { to { border-color: var(--threat); box-shadow: 0 0 0 4px rgba(255, 77, 94, .16), 0 0 40px rgba(255, 77, 94, .3); } }
+  .scene.on .bad span { animation: badText .1s linear 2.6s forwards; }
+  @keyframes badText { to { color: var(--threat); } }
+  .scene.on .victim { animation: rise .8s var(--ease) both, hit .5s ease forwards; animation-delay: calc(var(--d) * 1s), calc(var(--h) * 1s); }
+  @keyframes hit { 0% { border-color: var(--line); } 40% { border-color: var(--threat); box-shadow: 0 0 34px rgba(255, 77, 94, .5); } 100% { border-color: var(--threat); box-shadow: 0 0 0 3px rgba(255, 77, 94, .12); color: var(--threat); } }
+  .ray { position: absolute; background: var(--threat); border-radius: 2px; opacity: 0; box-shadow: 0 0 12px var(--threat); }
+  .scene.on .ray { animation: ray .5s var(--ease) both; animation-delay: calc(var(--d) * 1s); }
+  @keyframes ray { from { opacity: 1; transform: scale(0); } to { opacity: 1; transform: none; } }
+  .bullets { position: absolute; top: 740px; display: grid; gap: 20px; }
+  .bullet { display: grid; grid-template-columns: 46px 1fr; gap: 18px; align-items: center; font-size: var(--t-cap); line-height: 1.25; }
+  .bullet i { width: 46px; height: 46px; border-radius: 12px; background: rgba(255, 77, 94, .14); border: 2px solid rgba(255, 77, 94, .5); display: grid; place-items: center; font: 700 var(--t-label)/1 var(--mono); color: var(--threat); font-style: normal; }
+  .punch { position: absolute; top: 990px; padding-top: 22px; border-top: 2px solid var(--line); font-size: var(--t-cap); line-height: 1.3; color: var(--ember-soft); text-wrap: balance; }
+
+  /* ---------- Scene 3: the answer ---------- */
+  .vm { height: 170px; border-color: rgba(63, 214, 184, .55); background: rgba(18, 22, 31, .85); box-shadow: 0 0 0 5px rgba(63, 214, 184, .07); }
+  .vm > .tag { position: absolute; left: 24px; top: 20px; color: var(--safe); }
+  .vm .code { left: 24px; top: 56px; width: 340px; height: 92px; background: var(--panel-2); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; }
+  .vm .code b { font-size: var(--t-box); }
+  .vm .code span { font: 500 var(--t-small)/1 var(--mono); color: var(--muted); }
+  .vm .k { right: 24px; top: 56px; width: 204px; height: 92px; padding: 0 14px; background: var(--panel-2); display: flex; align-items: center; justify-content: center; text-align: center; font: 600 var(--t-small)/1.3 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--safe); border-color: rgba(63, 214, 184, .35); }
+  .vm .code.hostile { border-color: var(--threat); }
+  .vm .code.hostile span { color: var(--threat); }
+  /* The hostile code tries the walls that face the other tenants: up and down. */
+  .bounce { position: absolute; top: 79px; width: 12px; height: 12px; border-radius: 50%; background: var(--threat); box-shadow: 0 0 14px var(--threat); opacity: 0; z-index: 1; }
+  .scene.on .bounce.u { animation: bounceU 1.5s ease-in-out 3.2s 3 both; }
+  .scene.on .bounce.d { animation: bounceD 1.5s ease-in-out 3.4s 3 both; }
+  @keyframes bounceU { 0% { opacity: 0; transform: translateY(0); } 15% { opacity: 1; } 50% { transform: translateY(-70px); opacity: 1; } 100% { transform: translateY(-12px); opacity: 0; } }
+  @keyframes bounceD { 0% { opacity: 0; transform: translateY(0); } 15% { opacity: 1; } 50% { transform: translateY(70px); opacity: 1; } 100% { transform: translateY(12px); opacity: 0; } }
+  .scene.on .vm.mid { animation: rise .8s var(--ease) both, shield 1.5s ease-in-out 3.6s 3; animation-delay: calc(var(--d) * 1s), 3.6s; }
+  @keyframes shield { 0%, 100% { box-shadow: 0 0 0 5px rgba(63, 214, 184, .07); } 35% { box-shadow: 0 0 0 7px rgba(63, 214, 184, .3), 0 0 46px rgba(63, 214, 184, .4); } }
+  .row { position: absolute; left: 30px; right: 30px; top: 900px; }
+
+  /* ---------- Scene 4: one run ---------- */
+  /* The steps are rows; the track runs down their left side, through the centre of each row. */
+  .track { position: absolute; left: 82px; top: 318px; width: 2px; height: 600px; background: var(--line); }
+  .scene.on .track i { position: absolute; left: 0; top: 0; width: 2px; height: 100%; background: linear-gradient(180deg, var(--ember), var(--safe)); transform-origin: top; animation: grow 8s linear 1s both; }
+  @keyframes grow { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+  .runner { position: absolute; left: 75px; top: 310px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 5px rgba(255, 107, 44, .35), 0 0 26px var(--ember); opacity: 0; }
+  .scene.on .runner { animation: run 8s linear 1s both; }
+  @keyframes run { from { opacity: 1; transform: translateY(0); } to { opacity: 1; transform: translateY(600px); } }
+  .step { left: 112px; width: 556px; height: 136px; padding: 18px 24px; display: grid; grid-template-columns: 52px 1fr; column-gap: 8px; align-content: center; }
+  .step .n { font: 700 var(--t-label)/34px var(--mono); color: var(--ember); letter-spacing: .1em; }
+  .step h3 { font-size: 30px; line-height: 34px; letter-spacing: -.01em; }
+  .step p { grid-column: 2; margin-top: 6px; font-size: var(--t-body); line-height: 1.35; color: var(--muted); text-wrap: pretty; }
+  .scene.on .step { animation: rise .8s var(--ease) both, lit 2s ease both; animation-delay: calc(var(--d) * 1s), calc(var(--d) * 1s + .2s); }
+  @keyframes lit { 0%, 70% { border-color: var(--ember); box-shadow: 0 0 40px rgba(255, 107, 44, .22); } 100% { border-color: var(--line); box-shadow: none; } }
+
+  /* ---------- Scene 5: the machines ---------- */
+  /* A column of boxes, top to bottom: tenant, brain, host agent, host daemon, MicroVM.
+     The wire runs down the column at x = 251; the hop names sit just to its right. */
+  .frame { position: absolute; left: 36px; width: 648px; border: 2px dashed var(--line); border-radius: 22px; }
+  .frame > .tag { position: absolute; right: 20px; top: -12px; padding: 0 10px; background: var(--bg); }
+  .wire { position: absolute; left: 250px; top: 288px; width: 2px; height: 622px; background: var(--line); }
+  .wire.h { left: 452px; top: 433px; width: 36px; height: 2px; }
+  .node { left: var(--pad); width: 400px; height: 88px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; text-align: center; z-index: 1; }
+  .node b { font-size: var(--t-box); }
+  .node span { font: 500 var(--t-small)/1.25 var(--mono); color: var(--muted); }
+  .node.stack { box-shadow: 8px 8px 0 -2px var(--panel), 8px 8px 0 0 var(--line); }
+  .node.tall { height: 100px; }
+  .node.db { left: 488px; width: 180px; }
+  .node.vmn { width: calc(720px - 2 * var(--pad)); height: 150px; display: block; border-color: rgba(63, 214, 184, .55); }
+  .node.vmn .tag { position: absolute; left: 24px; top: 18px; color: var(--safe); }
+  .mini { position: absolute; top: 52px; width: 270px; height: 78px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; border: 2px solid var(--line); border-radius: 12px; background: var(--panel-2); font: 600 24px/1 var(--mono); }
+  .mini small { font-weight: 500; font-size: var(--t-small); color: var(--muted); }
+  .hop { position: absolute; left: 268px; font: 600 var(--t-label)/1 var(--mono); color: var(--ember-soft); letter-spacing: .06em; white-space: nowrap; z-index: 2; }
+  .pkt { position: absolute; top: -7px; width: 14px; height: 14px; border-radius: 50%; opacity: 0; z-index: 3; }
+  .pkt.req { left: 237px; background: var(--ember); box-shadow: 0 0 18px var(--ember); }
+  .pkt.res { left: 251px; background: var(--safe); box-shadow: 0 0 18px var(--safe); }
+  .scene.on .pkt.req { animation: req 4.4s ease-in-out 3s both; }
+  .scene.on .pkt.res { animation: res 4.4s ease-in-out 8.2s both; }
+  /* The stops are the centres of the tenant, brain, host agent, host daemon and MicroVM. */
+  @keyframes req {
+    0% { opacity: 0; transform: translateY(288px); } 5% { opacity: 1; }
+    22% { transform: translateY(434px); } 30% { transform: translateY(434px); }
+    52% { transform: translateY(588px); } 58% { transform: translateY(588px); }
+    74% { transform: translateY(726px); } 80% { transform: translateY(726px); }
+    95% { opacity: 1; transform: translateY(895px); } 100% { opacity: 0; transform: translateY(895px); }
+  }
+  @keyframes res {
+    0% { opacity: 0; transform: translateY(895px); } 5% { opacity: 1; }
+    20% { transform: translateY(726px); } 26% { transform: translateY(726px); }
+    42% { transform: translateY(588px); } 48% { transform: translateY(588px); }
+    70% { transform: translateY(434px); } 78% { transform: translateY(434px); }
+    95% { opacity: 1; transform: translateY(288px); } 100% { opacity: 0; transform: translateY(288px); }
+  }
+  .scene.on .node.glow { animation: rise .8s var(--ease) both, nodeGlow 1s ease both; animation-delay: calc(var(--d) * 1s), calc(var(--g) * 1s); }
+  @keyframes nodeGlow { 0%, 100% { box-shadow: none; } 40% { box-shadow: 0 0 36px rgba(255, 107, 44, .45); border-color: var(--ember); } }
+  /* One caption at a time, in the same place. */
+  .cap { position: absolute; left: var(--pad); right: var(--pad); top: 1010px; display: flex; gap: 16px; align-items: baseline; font-size: var(--t-cap); line-height: 1.3; text-wrap: balance; }
+  .cap i { width: 14px; height: 14px; border-radius: 50%; flex: none; transform: translateY(-3px); }
+
+  /* ---------- Scene 6: four walls ---------- */
+  .ring { border-radius: 20px; background: rgba(18, 22, 31, .6); }
+  .ring > .tag { position: absolute; left: 16px; top: 12px; }
+  .r4 { left: var(--pad); top: 244px; width: 616px; height: 392px; border-color: var(--safe); }
+  .r3 { left: 96px; top: 288px; width: 528px; height: 304px; border-color: #7fd08c; }
+  .r2 { left: 140px; top: 332px; width: 440px; height: 216px; border-color: #e0b64f; }
+  .r1 { left: 184px; top: 376px; width: 352px; height: 128px; border-color: var(--ember); }
+  .core { left: 228px; top: 420px; width: 264px; height: 40px; border-radius: 12px; border-color: var(--threat); background: rgba(255, 77, 94, .12); display: grid; place-items: center; font: 600 var(--t-label)/1 var(--mono); color: #ffc2c8; }
+  .r4 > .tag { color: var(--safe); } .r3 > .tag { color: #7fd08c; } .r2 > .tag { color: #e0b64f; } .r1 > .tag { color: var(--ember); }
+  .walls { position: absolute; top: 676px; display: grid; gap: 18px; }
+  .wall { display: grid; grid-template-columns: 46px 1fr; gap: 18px; align-items: start; }
+  .wall i { width: 46px; height: 46px; border-radius: 12px; border: 2px solid; display: grid; place-items: center; font: 700 var(--t-label)/1 var(--mono); font-style: normal; }
+  .wall b { font-size: var(--t-box); display: block; }
+  .wall small { display: block; margin-top: 4px; font-size: var(--t-body); line-height: 1.3; color: var(--muted); text-wrap: pretty; }
+
+  /* ---------- Scene 7: what the operator gets ---------- */
+  .card { height: 210px; padding: 26px 28px 26px 118px; display: flex; flex-direction: column; justify-content: center; }
+  .card svg { position: absolute; left: 28px; top: calc(50% - 32px); width: 64px; height: 64px; }
+  .card h3 { font-size: 30px; letter-spacing: -.01em; }
+  .card p { margin-top: 10px; font-size: var(--t-body); line-height: 1.4; color: var(--muted); text-wrap: pretty; }
+  .scene.on .spin { transform-origin: 27px 27px; animation: spin 3.5s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .scene.on .fill { transform-origin: 0 44px; animation: fillUp 2.4s var(--ease) 1.6s both; }
+  @keyframes fillUp { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+  .scene.on .sweep { animation: sweep 2.4s ease-in-out 2.4s infinite; }
+  @keyframes sweep { 0%, 100% { transform: translateX(0); opacity: 1; } 50% { transform: translateX(26px); opacity: .25; } }
+
+  /* ---------- Controls: large, for a finger ---------- */
+  #bar { position: absolute; left: 0; right: 0; bottom: 0; height: var(--bar); display: flex; align-items: center; gap: 18px; padding: 0 28px 18px; z-index: 10; background: var(--bg); border-top: 1px solid rgba(238, 241, 247, .1); }
+  #bar button { all: unset; cursor: pointer; }
+  #bar #play { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 10px; color: var(--text); }
+  #bar #play:hover { background: rgba(255, 255, 255, .08); }
+  #bar button:focus-visible { outline: 2px solid var(--ember); border-radius: 6px; }
+  #play svg { width: 34px; height: 34px; fill: currentColor; }
+  #dots { display: flex; flex: 1; gap: 8px; }
+  #dots button { flex: 1; min-width: 0; padding: 20px 0; }
+  #dots span { display: block; height: 8px; border-radius: 4px; background: rgba(255, 255, 255, .16); overflow: hidden; }
+  #dots span i { display: block; height: 100%; width: 0; background: var(--ember); }
+  #count { font: 500 24px/1 var(--mono); color: var(--muted); white-space: nowrap; }
+  #stage #bar #pl-time { font-size: 26px; line-height: 64px; min-width: 96px; }
+  #stage #bar #pl-fs { width: 64px; height: 64px; } #stage #bar #pl-fs svg { width: 30px; height: 30px; }
+</style>
+</head>
+<body>
+<div id="stage">
+
+  
+  <section class="scene" data-dur="6">
+    <div class="center">
+      <img class="lockup a" style="--d:.3" src="brand/ignitify-logo-dark.svg" alt="Ignitify">
+      <div class="tagline a" style="--d:1.2">Run code you do not trust. <b>Safely.</b></div>
+      <div class="sub a fade" style="--d:2">A serverless platform on Firecracker MicroVMs</div>
+    </div>
+  </section>
+
+  
+  <section class="scene" data-dur="11">
+    <div class="head">
+      <div class="kicker a fade">01 · The problem</div>
+      <h2 class="a" style="--d:.2">Someone else's code runs on <em>your</em> machines.</h2>
+    </div>
+    <div class="box host wide a fade" style="--d:.8">
+      <div class="tag">One shared server</div>
+      <div class="box tenant victim" style="left:16px; --d:1.1; --h:3.7"><b>Tenant A</b><span>their data</span></div>
+      <div class="box tenant bad a" style="left:218px; --d:1.3"><b>Tenant B</b><span>hostile code</span></div>
+      <div class="box tenant victim" style="left:420px; --d:1.5; --h:3.7"><b>Tenant C</b><span>their data</span></div>
+      <div class="box cred victim" style="--d:1.7; --h:6.1">cloud credentials · 169.254.169.254</div>
+      <div class="box kernel victim" style="--d:1.9; --h:5">One shared kernel</div>
+      
+      <div class="ray" style="left:192px; top:101px; width:26px; height:4px; transform-origin:right; --d:3.3"></div>
+      <div class="ray" style="left:394px; top:101px; width:26px; height:4px; transform-origin:left; --d:3.3"></div>
+      <div class="ray" style="left:304px; top:178px; width:4px; height:106px; transform-origin:top; --d:4.5"></div>
+    </div>
+    <div class="bullets wide">
+      <div class="bullet a" style="--d:3.7"><i>1</i><div>It can read another tenant's data.</div></div>
+      <div class="bullet a" style="--d:5"><i>2</i><div>It can take control of the host.</div></div>
+      <div class="bullet a" style="--d:6.1"><i>3</i><div>It can steal cloud credentials.</div></div>
+    </div>
+    <div class="punch wide a fade" style="--d:7.6">With a shared kernel, one bug is enough for all three.</div>
+  </section>
+
+  
+  <section class="scene" data-dur="10">
+    <div class="head">
+      <div class="kicker a fade">02 · The answer</div>
+      <h2 class="a" style="--d:.2">Each run gets a <em>small virtual machine</em> no other tenant uses.</h2>
+    </div>
+    <div class="box vm wide a" style="top:310px; --d:1">
+      <div class="tag">MicroVM</div>
+      <div class="box code"><b>Tenant A</b><span>their code</span></div>
+      <div class="box k">Its own kernel</div>
+    </div>
+    <div class="box vm wide mid a" style="top:500px; --d:1.3">
+      <div class="tag">MicroVM</div>
+      <div class="box code hostile"><b>Tenant B</b><span>hostile code</span></div>
+      <div class="box k">Its own kernel</div>
+      <div class="bounce u" style="left:184px"></div>
+      <div class="bounce d" style="left:196px"></div>
+    </div>
+    <div class="box vm wide a" style="top:690px; --d:1.6">
+      <div class="tag">MicroVM</div>
+      <div class="box code"><b>Tenant C</b><span>their code</span></div>
+      <div class="box k">Its own kernel</div>
+    </div>
+    <div class="row chips">
+      <div class="chip safe a pop" style="--d:5">Own kernel</div>
+      <div class="chip safe a pop" style="--d:5.4">Own disk</div>
+      <div class="chip safe a pop" style="--d:5.8">No network unless asked</div>
+      <div class="chip safe a pop" style="--d:6.2">Never shared between tenants</div>
+    </div>
+  </section>
+
+  
+  <section class="scene" data-dur="13">
+    <div class="head">
+      <div class="kicker a fade">03 · How it works</div>
+      <h2 class="a" style="--d:.2">One run, from source code to result.</h2>
+    </div>
+    <div class="track a fade" style="--d:.6"><i></i></div>
+    <div class="runner"></div>
+    <div class="box step a" style="top:250px; --d:.9"><div class="n">01</div><h3>Deploy</h3><p>The CLI uploads the source. Node, Python, Go or Rust.</p></div>
+    <div class="box step a" style="top:400px; --d:2.9"><div class="n">02</div><h3>Build</h3><p>A build VM makes one code image that cannot change.</p></div>
+    <div class="box step a" style="top:550px; --d:4.9"><div class="n">03</div><h3>Admit</h3><p>Quota and plan limits are checked under a lock.</p></div>
+    <div class="box step a" style="top:700px; --d:6.9"><div class="n">04</div><h3>Boot</h3><p>Pick a host, reserve space, boot a jailed MicroVM.</p></div>
+    <div class="box step a" style="top:850px; --d:8.9"><div class="n">05</div><h3>Run</h3><p>The result returns. The VM is reused or torn down.</p></div>
+    <div class="foot a fade" style="top:1012px; --d:10.4">The tenant sends code and a payload. The platform does the rest.</div>
+  </section>
+
+  
+  <section class="scene" data-dur="14">
+    <div class="head">
+      <div class="kicker a fade">04 · The machines</div>
+      <h2 class="a" style="--d:.2">The brain decides. The host <em>boots</em>.</h2>
+    </div>
+    <div class="frame a fade" style="top:362px; height:138px; --d:.6"><div class="tag">Control</div></div>
+    <div class="frame a fade" style="top:534px; height:450px; --d:.9"><div class="tag">Fleet host</div></div>
+    <div class="wire a fade" style="--d:1.2"></div>
+    <div class="wire h a fade" style="--d:1.2"></div>
+
+    <div class="box node a" style="top:244px; --d:.5"><b>Tenant</b><span>CLI · API key</span></div>
+    <div class="box node tall stack glow a" style="top:384px; --d:.8; --g:3.9"><b>Brain × 2</b><span>admit · place · settle</span></div>
+    <div class="box node tall db a" style="top:384px; --d:1"><b>PostgreSQL</b><span>the system<br>of record</span></div>
+    <div class="box node glow a" style="top:544px; --d:1.2; --g:5.2"><b>Host agent</b><span>the only link to the brain</span></div>
+    <div class="box node tall glow a" style="top:676px; --d:1.4; --g:6.2"><b>Host daemon</b><span>privileged<br>local sockets only</span></div>
+    <div class="box node vmn glow a" style="top:820px; --d:1.6; --g:7">
+      <div class="tag">Jailed MicroVM</div>
+      <div class="mini" style="left:24px">supervisor<small>pulls work</small></div>
+      <div class="mini" style="right:24px">tenant code<small>low-privilege user</small></div>
+    </div>
+
+    <div class="hop a fade" style="top:336px; --d:2">HTTPS</div>
+    <div class="hop a fade" style="top:506px; --d:2.2">mTLS</div>
+    <div class="hop a fade" style="top:643px; --d:2.4">unix socket</div>
+    <div class="hop a fade" style="top:787px; --d:2.6">vsock</div>
+
+    <div class="pkt req"></div>
+    <div class="pkt res"></div>
+
+    <div class="cap a until" style="--d:3; --u:6"><i style="background:var(--ember)"></i>The brain admits the run, picks a host and sends a spawn order.</div>
+    <div class="cap a until" style="--d:6; --u:8.4"><i style="background:var(--ember)"></i>The daemon builds the jail and boots the MicroVM. The brain never touches a VM.</div>
+    <div class="cap a" style="--d:8.4"><i style="background:var(--safe)"></i>The result returns on a private channel. It never crosses the guest network.</div>
+  </section>
+
+  
+  <section class="scene" data-dur="13">
+    <div class="head">
+      <div class="kicker a fade">05 · Isolation</div>
+      <h2 class="a" style="--d:.2"><em>Four walls</em> around each run.</h2>
+    </div>
+    <div class="box ring r4 a pop" style="--d:8"><div class="tag">4 · Network fence</div></div>
+    <div class="box ring r3 a pop" style="--d:6"><div class="tag">3 · Jailer</div></div>
+    <div class="box ring r2 a pop" style="--d:4"><div class="tag">2 · MicroVM</div></div>
+    <div class="box ring r1 a pop" style="--d:2"><div class="tag">1 · Confined user</div></div>
+    <div class="box core a pop" style="--d:.8">tenant code</div>
+    <div class="walls wide">
+      <div class="wall a" style="--d:2"><i style="color:var(--ember); border-color:var(--ember)">1</i><div><b>Confined user</b><small>Low privilege, no new privileges, a system-call filter.</small></div></div>
+      <div class="wall a" style="--d:4"><i style="color:#e0b64f; border-color:#e0b64f">2</i><div><b>MicroVM</b><small>Hardware virtualisation. Its own kernel.</small></div></div>
+      <div class="wall a" style="--d:6"><i style="color:#7fd08c; border-color:#7fd08c">3</i><div><b>Jailer</b><small>Own root, user id and resource group. No capabilities.</small></div></div>
+      <div class="wall a" style="--d:8"><i style="color:var(--safe); border-color:var(--safe)">4</i><div><b>Network fence</b><small>No path to other guests or cloud metadata. On the host, only the egress proxy.</small></div></div>
+    </div>
+  </section>
+
+  
+  <section class="scene" data-dur="10">
+    <div class="head">
+      <div class="kicker a fade">06 · Run it as a platform</div>
+      <h2 class="a" style="--d:.2">Safe, and also <em>practical</em>.</h2>
+    </div>
+    <div class="box card wide a" style="top:300px; --d:1">
+      <svg viewBox="0 0 54 54" fill="none" stroke="#ff6b2c" stroke-width="3" stroke-linecap="round"><g class="spin"><path d="M27 8a19 19 0 1 1-17 10.5"/><path d="M10 7v12h12"/></g></svg>
+      <h3>Warm reuse</h3>
+      <p>A VM with the same shape serves the next run of the same deployment. No new boot.</p>
+    </div>
+    <div class="box card wide a" style="top:540px; --d:1.6">
+      <svg viewBox="0 0 54 54" fill="none" stroke="#e0b64f" stroke-width="3" stroke-linecap="round"><rect x="8" y="8" width="38" height="38" rx="6"/><g class="fill" stroke="none" fill="#e0b64f"><rect x="14" y="30" width="7" height="12" rx="1.5"/><rect x="24" y="22" width="7" height="20" rx="1.5"/><rect x="34" y="14" width="7" height="28" rx="1.5"/></g></svg>
+      <h3>Bounded capacity</h3>
+      <p>Each VM is reserved in a ledger before it boots. A host is never over-booked.</p>
+    </div>
+    <div class="box card wide a" style="top:780px; --d:2.2">
+      <svg viewBox="0 0 54 54" fill="none" stroke="#3fd6b8" stroke-width="3" stroke-linecap="round"><path d="M9 44h36"/><path d="M16 44V20m11 24V12m11 32V26" opacity=".35"/><path class="sweep" d="M10 10v28"/></svg>
+      <h3>Nothing leaks</h3>
+      <p>Reapers take back stuck runs, idle VMs and images of deleted deployments. Each store has a limit.</p>
+    </div>
+  </section>
+
+  
+  <section class="scene" data-dur="2">
+    <div class="center">
+      <img class="lockup a" style="--d:0; height:170px" src="brand/ignitify-logo-dark.svg" alt="Ignitify">
+      <div class="tagline a" style="--d:0">Untrusted code in. Results out. <b>Nothing else, unless the task asks.</b></div>
+      <div class="chips">
+        <div class="chip a pop" style="--d:0">Node</div>
+        <div class="chip a pop" style="--d:0">Python</div>
+        <div class="chip a pop" style="--d:0">Go</div>
+        <div class="chip a pop" style="--d:0">Rust</div>
+      </div>
+    </div>
+  </section>
+
+  <div id="bar">
+    <button id="play" aria-label="Pause"></button>
+    <div id="dots"></div>
+    <div id="count"></div>
+  </div>
+</div>
+
+<script src="player.js"></script>
+<script>
+(() => {
+  const stage = document.getElementById('stage');
+  const scenes = [...stage.querySelectorAll('.scene')];
+  const durs = scenes.map(s => Number(s.dataset.dur) * 1000);
+  const dots = document.getElementById('dots');
+  const playBtn = document.getElementById('play');
+  const count = document.getElementById('count');
+  const ICON = {
+    pause: '<svg viewBox="0 0 16 16"><rect x="3" y="2" width="4" height="12" rx="1"/><rect x="9" y="2" width="4" height="12" rx="1"/></svg>',
+    play: '<svg viewBox="0 0 16 16"><path d="M4 2.5v11a.5.5 0 0 0 .77.42l8.5-5.5a.5.5 0 0 0 0-.84l-8.5-5.5A.5.5 0 0 0 4 2.5z"/></svg>',
+    replay: '<svg viewBox="0 0 16 16"><path d="M8 3a5 5 0 1 1-4.6 3H1.3A7 7 0 1 0 8 1V0L4.5 2 8 4z"/></svg>',
+  };
+
+  const fills = scenes.map((_, n) => {
+    const b = document.createElement('button');
+    b.setAttribute('aria-label', 'Go to scene ' + (n + 1));
+    b.innerHTML = '<span><i></i></span>';
+    b.addEventListener('click', () => { show(n); setPlaying(true); });
+    dots.appendChild(b);
+    return b.querySelector('i');
+  });
+
+  let index = 0, elapsed = 0, playing = true, ended = false, last = performance.now();
+
+  function show(n) {
+    index = Math.max(0, Math.min(scenes.length - 1, n));
+    elapsed = 0; ended = false;
+    scenes.forEach(s => s.classList.remove('on'));
+    void stage.offsetWidth; // restart the CSS animations of the scene
+    scenes[index].classList.add('on');
+    paint();
+  }
+
+  function setPlaying(p) {
+    playing = p;
+    stage.classList.toggle('paused', !p);
+    paint();
+  }
+
+  function paint() {
+    fills.forEach((f, n) => {
+      f.style.width = n < index ? '100%' : n > index ? '0' : Math.min(100, elapsed / durs[index] * 100) + '%';
+    });
+    count.textContent = (index + 1) + ' / ' + scenes.length;
+    const state = ended ? 'replay' : playing ? 'pause' : 'play';
+    if (playBtn.dataset.state !== state) {
+      playBtn.dataset.state = state;
+      playBtn.innerHTML = ICON[state];
+      playBtn.setAttribute('aria-label', state[0].toUpperCase() + state.slice(1));
+    }
+  }
+
+  function toggle() {
+    if (ended) { show(0); setPlaying(true); return; }
+    setPlaying(!playing);
+  }
+
+  function frame(now) {
+    const dt = Math.min(100, now - last); last = now;
+    if (playing && !ended) {
+      elapsed += dt;
+      if (elapsed >= durs[index]) {
+        if (index < scenes.length - 1) show(index + 1);
+        else { elapsed = durs[index]; ended = true; }
+      }
+      paint();
+    }
+    requestAnimationFrame(frame);
+  }
+
+  playBtn.addEventListener('click', toggle);
+  addEventListener('keydown', e => {
+    if (e.key === ' ') { e.preventDefault(); toggle(); }
+    else if (e.key === 'ArrowRight') { show(index + 1); setPlaying(true); }
+    else if (e.key === 'ArrowLeft') { show(index - 1); setPlaying(true); }
+    else if (e.key === 'Home' || e.key === 'r') { show(0); setPlaying(true); }
+  });
+
+  show((parseInt(location.hash.slice(1), 10) || 1) - 1); // #5 opens at scene 5
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
