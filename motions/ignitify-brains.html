@@ -215,14 +215,14 @@
     <div class="cap" data-on="4,.5-4,4.5">Brain 1 started this run. Its VM is on a fleet host.</div>
     <div class="cap" data-on="4,4.5-4,9.5">The result goes from the guest to the host agent, then to the load balancer. <b>This time, brain 2 answers.</b></div>
     <div class="cap" data-on="4,9.5-4,13"><b>Brain 2 settles the run.</b> The write needs the status RUNNING, so the first end result wins.</div>
-    <div class="cap" data-on="4,13-5,0">A VM that can be reused goes to the idle pool, <b>in the database</b>. No row names the brain that started a VM.</div>
+    <div class="cap" data-on="4,13-5,0">A VM that can be reused goes to the idle pool, <b>in the database</b>. Either brain can reuse it.</div>
 
-    <div class="cap" data-on="5,.5-5,5"><b>Brain 1 shuts down.</b> It writes nothing to the runs. The VMs are on the fleet hosts, and they outlive every brain.</div>
+    <div class="cap" data-on="5,.5-5,5"><b>Brain 1 shuts down.</b> The stop ends no run. The VMs are on the fleet hosts, and they outlive every brain.</div>
     <div class="cap" data-on="5,5-5,9">The load balancer checks each brain every 5 seconds. <b>Three failed checks</b> take brain 1 out.</div>
     <div class="cap" data-on="5,9-5,12.5"><b>Brain 2 carries on.</b> Any brain settles a run.</div>
-    <div class="cap" data-on="5,12.5-5,16.5"><b>Brain 1 starts again.</b> It puts each PROVISIONING run back to PENDING. It does not touch a RUNNING run.</div>
-    <div class="cap" data-on="5,16.5-5,20"><b>Two good checks</b> bring brain 1 back. The default limit is 3: the third brain crash makes a run FAILED.</div>
-    <div class="cap" data-on="5,20-6,0">A job that stays claimed for more than <b>120 seconds</b> (the default) goes back to the queue.</div>
+    <div class="cap" data-on="5,12.5-5,16.5"><b>Brain 1 starts again, in time.</b> A run left in PROVISIONING goes back to PENDING. A RUNNING run stays RUNNING.</div>
+    <div class="cap" data-on="5,16.5-5,20"><b>Two good checks</b> bring brain 1 back. By default, a run still in PROVISIONING after 60 seconds is FAILED.</div>
+    <div class="cap" data-on="5,20-6,0">A job left claimed goes back to the queue: by default after at least <b>120 seconds</b>, longer for builds.</div>
   </div>
 
   <section class="full" data-ch="6">

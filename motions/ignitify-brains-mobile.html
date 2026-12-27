@@ -230,14 +230,14 @@
     <div class="cap" data-on="4,.5-4,4.5">Brain 1 started this run. Its VM is on a fleet host.</div>
     <div class="cap" data-on="4,4.5-4,9.5">The result comes back via the host agent. <b>This time, brain 2 answers.</b></div>
     <div class="cap" data-on="4,9.5-4,13"><b>Brain 2 settles the run.</b> The write needs RUNNING: the first end result wins.</div>
-    <div class="cap" data-on="4,13-5,0">A reusable VM joins the idle pool, <b>in the database</b>. No row names its brain.</div>
+    <div class="cap" data-on="4,13-5,0">A reusable VM joins the idle pool, <b>in the database</b>. Either brain can reuse it.</div>
 
-    <div class="cap" data-on="5,.5-5,5"><b>Brain 1 shuts down.</b> It writes nothing to the runs. VMs outlive every brain.</div>
+    <div class="cap" data-on="5,.5-5,5"><b>Brain 1 shuts down.</b> The stop ends no run. VMs outlive every brain.</div>
     <div class="cap" data-on="5,5-5,9">A check every 5 seconds. <b>Three failed checks</b> take brain 1 out.</div>
     <div class="cap" data-on="5,9-5,12.5"><b>Brain 2 carries on.</b> Any brain settles a run.</div>
-    <div class="cap" data-on="5,12.5-5,16.5"><b>Brain 1 starts again.</b> PROVISIONING runs go back to PENDING. RUNNING runs stay.</div>
-    <div class="cap" data-on="5,16.5-5,20"><b>Two good checks</b> bring it back. By default, the third brain crash makes a run FAILED.</div>
-    <div class="cap" data-on="5,20-6,0">A job claimed for over <b>120 seconds</b> (the default) goes back to the queue.</div>
+    <div class="cap" data-on="5,12.5-5,16.5"><b>Brain 1 starts again, in time.</b> A run left in PROVISIONING goes back to PENDING. RUNNING runs stay.</div>
+    <div class="cap" data-on="5,16.5-5,20"><b>Two good checks</b> bring it back. By default, a run still in PROVISIONING after 60 seconds is FAILED.</div>
+    <div class="cap" data-on="5,20-6,0">A job left claimed goes back to the queue: by default after at least <b>120 seconds</b>, longer for builds.</div>
   </div>
 
   <section class="full" data-ch="6">

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="facts" content="telemetry.alert-brain-down telemetry.alert-contact-point telemetry.cli-run-logs telemetry.cli-run-timeline
-  telemetry.console-json-line telemetry.counter-total telemetry.dashboards telemetry.gauge-max-counter-sum telemetry.grafana-datasources
+  telemetry.console-json-line telemetry.console-run-submitted telemetry.counter-total telemetry.dashboards telemetry.gauge-max-counter-sum telemetry.grafana-datasources
   telemetry.journal-to-loki telemetry.loki-retention telemetry.metrics-endpoint telemetry.no-id-labels telemetry.routing telemetry.run-logs-on-demand
   telemetry.serial-not-shipped telemetry.spool-file-per-tenant telemetry.spool-ship-5s telemetry.timeline-reads-records telemetry.timeline-visible-events
   telemetry.trail-named-only platform.two-brains teardown.kept-on-purpose">
@@ -170,8 +170,9 @@
     
     <div class="card" style="left:40px; top:112px; width:1200px; height:164px" data-on="2,.3-3,0" data-lit="2,.5-2,4.5">
       <div class="tag">one console line · sample</div>
-<pre class="sm">{"<b>level</b>":"info","<b>system</b>":"ignitify-brain","<b>message</b>":"run.submitted","<b>id</b>":"0198c2f4-90aa-7d11-8e02-41c6f0a9b3d7",
- "<b>ctx</b>":{"run_id":"0198c2f4-8b1e-7c3a-9d42-5e6f7a8b9c0d"},"<b>attrs</b>":{"name":"run.submitted"}}</pre>
+<pre class="sm">{"<b>level</b>":"info","<b>system</b>":"ignitify-brain","<b>component</b>":"Scheduler","<b>message</b>":"run.submitted","<b>id</b>":"0198c2f4-90aa-…",
+ "<b>ctx</b>":{"run_id":"0198c2f4-8b1e-…","deployment_id":"0198b7d0-2c41-…","tenant_id":"0198a1f3-6e05-…"},
+ "<b>attrs</b>":{"name":"run.submitted","run":"ern:ignitify:run:0198c2f4-8b1e-…"}}</pre>
     </div>
     <div class="n" style="left:40px; top:356px; width:240px; height:150px" data-on="2,.3-3,0" data-lit="2,.5-2,4.5"><b>Brain</b><span>console sink</span></div>
     <div class="n" style="left:360px; top:356px; width:240px; height:150px" data-on="2,4.5-3,0" data-lit="2,4.5-2,8.5"><b>journald</b><span>the journal of the machine</span></div>
@@ -210,7 +211,7 @@
     <div class="n" style="left:40px; top:350px; width:180px; height:100px" data-on="4,.3-5,0" data-lit="4,7-5,0"><b>Tenant</b><code>ignitify run:logs</code></div>
     <div class="zone" style="left:262px; top:150px; width:276px; height:454px" data-on="4,.3-5,0">
       <div class="tag">control machine</div>
-      <div class="n ok" style="left:18px; top:60px; width:240px; height:56px" data-on="4,11-5,0"><b>✓ stores no guest bytes</b></div>
+      <div class="n ok" style="left:18px; top:60px; width:240px; height:56px" data-on="4,11-5,0"><b>✓ brain keeps no copy</b></div>
       <div class="n" style="left:18px; top:200px; width:240px; height:100px" data-on="4,.3-5,0" data-lit="4,7-5,0"><b>Brain</b><code>GET /runs/:id/logs</code></div>
     </div>
     <div class="zone" style="left:580px; top:150px; width:660px; height:454px" data-on="4,.3-5,0">
@@ -295,7 +296,7 @@ ignitify_runs_running          gauge</pre>
     <div class="cap" data-on="4,11-5,0">The bytes go back to the tenant. <b>The brain does not store them.</b></div>
 
     <div class="cap" data-on="5,.5-5,4">Each brain shows its metrics at <b>/metrics</b>. Prometheus scrapes the two brains every 15 seconds.</div>
-    <div class="cap" data-on="5,4-5,7.5">The name of a counter ends in <b>_total</b>. An id, such as run_id, does not become a label.</div>
+    <div class="cap" data-on="5,4-5,7.5">The name of a counter ends in <b>_total</b>. A run_id or a vm_id does not become a label.</div>
     <div class="cap" data-on="5,7.5-5,11">The two brains report the same gauge. So a dashboard reads it with <b>max</b>, not sum.</div>
     <div class="cap" data-on="5,11-6,0">A counter is different. A dashboard reads it with <b>sum</b> and <b>increase</b>.</div>
 

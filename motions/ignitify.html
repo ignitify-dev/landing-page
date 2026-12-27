@@ -11,7 +11,7 @@
   platform.brain-agent-mtls platform.cli-api-key platform.cli-https platform.firecracker platform.postgres-shared platform.runtimes
   platform.two-brains run.admit-quota-locked run.no-overbooking run.payload run.reserve-before-boot run.result-stored
   slot.guest-address teardown.daemon-kills-and-erases teardown.reaper-old-images teardown.reaper-stuck-runs teardown.stores-bounded warm.hot-ttl
-  warm.no-new-boot warm.one-shot-destroyed warm.same-boot-shape warm.same-tenant-same-deployment warm.stays-after-run">
+  warm.no-new-boot warm.one-shot-destroyed warm.same-boot-shape warm.same-tenant-same-deployment warm.stays-after-run warm.plan-allows">
 <title>Ignitify in motion</title>
 <link rel="icon" href="brand/favicon.svg">
 <style>
@@ -375,17 +375,17 @@
     <div class="box card a" style="left:80px; --d:1">
       <svg viewBox="0 0 54 54" fill="none" stroke="#ff6b2c" stroke-width="3" stroke-linecap="round"><g class="spin"><path d="M27 8a19 19 0 1 1-17 10.5"/><path d="M10 7v12h12"/></g></svg>
       <h3>Warm reuse</h3>
-      <p>A VM with the same shape serves the next run of the same deployment. No new boot.</p>
+      <p>If a task opts in and the plan allows it, an idle VM of the same shape can serve the next run of the same deployment. No new boot.</p>
     </div>
     <div class="box card a" style="left:465px; --d:1.6">
       <svg viewBox="0 0 54 54" fill="none" stroke="#e0b64f" stroke-width="3" stroke-linecap="round"><rect x="8" y="8" width="38" height="38" rx="6"/><g class="fill" stroke="none" fill="#e0b64f"><rect x="14" y="30" width="7" height="12" rx="1.5"/><rect x="24" y="22" width="7" height="20" rx="1.5"/><rect x="34" y="14" width="7" height="28" rx="1.5"/></g></svg>
       <h3>Bounded capacity</h3>
-      <p>Each VM is reserved in a ledger before it boots. A host is never over-booked.</p>
+      <p>Each VM is reserved in a ledger before it boots. Memory is never over-booked; CPU is shared.</p>
     </div>
     <div class="box card a" style="left:850px; --d:2.2">
       <svg viewBox="0 0 54 54" fill="none" stroke="#3fd6b8" stroke-width="3" stroke-linecap="round"><path d="M9 44h36"/><path d="M16 44V20m11 24V12m11 32V26" opacity=".35"/><path class="sweep" d="M10 10v28"/></svg>
       <h3>Nothing leaks</h3>
-      <p>Reapers take back stuck runs, idle VMs and images of deleted deployments. Each store they own has a limit.</p>
+      <p>Reapers take back stuck runs, idle VMs and images of deleted deployments. Each store that cleanup owns has a limit.</p>
     </div>
   </section>
 
@@ -393,7 +393,7 @@
   <section class="scene" data-dur="2">
     <div class="center">
       <img class="lockup a" style="--d:0; height:160px" src="brand/ignitify-logo-dark.svg" alt="Ignitify">
-      <div class="tagline a" style="--d:0">Untrusted code in. Results out. <b>Nothing else, unless the task asks.</b></div>
+      <div class="tagline a" style="--d:0">Untrusted code in. Results and logs out. <b>No network unless the task asks.</b></div>
       <div class="chips">
         <div class="chip a pop" style="--d:0">Node</div>
         <div class="chip a pop" style="--d:0">Python</div>

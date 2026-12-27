@@ -178,8 +178,8 @@
       <div class="tag">fleet host</div>
       <div class="n" style="left:22px; top:56px; width:220px; height:100px" data-on="2,.4" data-lit="2,8-2,11;3,9-3,13;4,10-4,14"><b>Host ingress</b><span>Host header → guest</span></div>
       <div class="n" style="left:22px; top:296px; width:220px; height:100px" data-on="2,.4-3,0;5,4.5" data-lit="2,8-2,11;5,8-5,12"><b>Host daemon</b><span>writes the route files</span></div>
-      <div class="n lim" style="left:22px; top:284px; width:220px; height:48px" data-on="4,5-5,0"><b>100 requests / s · then 429</b></div>
-      <div class="n lim" style="left:22px; top:346px; width:220px; height:48px" data-on="4,7-5,0"><b>64 in flight for each vCPU</b></div>
+      <div class="n lim" style="left:22px; top:284px; width:220px; height:48px" data-on="4,5-5,0"><b>default 100 / s · then 429</b></div>
+      <div class="n lim" style="left:22px; top:346px; width:220px; height:48px" data-on="4,7-5,0"><b>≤ 64 in flight per vCPU</b></div>
 
       <div class="box guest" style="left:310px; top:20px; width:328px; height:230px" data-on="2,.4-5,8">
         <div class="tag">Guest VM</div>
@@ -188,7 +188,7 @@
         <div class="n chip" style="left:24px; top:158px; width:280px; height:44px" data-on="3,.4-4,0"><b>ctx.callback.url</b></div>
       </div>
       <div class="n bad" style="left:310px; top:284px; width:328px; height:48px" data-on="4,10-5,0"><b>✕ other sources · dropped</b></div>
-      <div class="n ok" style="left:310px; top:346px; width:328px; height:48px" data-on="4,10-5,0"><b>✓ the host ingress</b></div>
+      <div class="n ok" style="left:310px; top:346px; width:328px; height:48px" data-on="4,10-5,0"><b>✓ the host itself</b></div>
     </div>
 
     
@@ -212,13 +212,13 @@
     <div class="cap" data-on="2,11-3,0">Now the paths are open. With no ready signal in 30 seconds, the run fails.</div>
 
     <div class="cap" data-on="3,.5-3,5">The task reads its public address from <b>ctx.callback.url</b>. The stream integration makes the viewer link from it.</div>
-    <div class="cap" data-on="3,5-3,9"><b>Hop 1.</b> HTTPS to the public ingress. Public TLS ends there. No fleet host holds the public key.</div>
+    <div class="cap" data-on="3,5-3,9"><b>Hop 1.</b> HTTPS to the public ingress. Public TLS ends there. The proxy on the fleet host never gets the public key.</div>
     <div class="cap" data-on="3,9-3,13"><b>Hop 2.</b> Mutual TLS to the fleet host that serves the VM. The public ingress does not dial a guest.</div>
     <div class="cap" data-on="3,13-4,0"><b>Hop 3.</b> The host ingress finds the guest from the Host header. It sends the request to the inbound_port.</div>
 
     <div class="cap" data-on="4,.5-4,5">A name with no route gets <b>404</b>. A path that the task did not declare gets 404 too.</div>
-    <div class="cap" data-on="4,5-4,10"><b>Each route has limits.</b> The defaults: 100 requests each second, and 64 in flight for each vCPU.</div>
-    <div class="cap" data-on="4,10-5,0">On the host, <b>only the host ingress</b> can open a connection to a guest.</div>
+    <div class="cap" data-on="4,5-4,10"><b>Each route has limits.</b> By default 100 requests each second, and 64 in flight for each vCPU. A plan can lower both.</div>
+    <div class="cap" data-on="4,10-5,0"><b>Only the host itself</b> can open a connection to a guest. That is how the host ingress gets in.</div>
 
     <div class="cap" data-on="5,.5-5,4.5">The run is over and this VM is not pinned, so <b>its paths close</b>.</div>
     <div class="cap" data-on="5,4.5-5,8">Then the VM is torn down.</div>

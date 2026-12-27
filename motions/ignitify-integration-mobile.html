@@ -10,7 +10,7 @@
   cli.scaffold-preset cli.task-create cli.task-deploy cli.task-deploy-output cli.task-run cli.task-run-wait
   cli.task-validate cli.task-yaml-execution cli.task-yaml-network cli.task-yaml-preset cli.task-yaml-required cli.task-yaml-system-packages
   control.not-on-network control.sealed-secrets control.spawn-via-agent guest.seccomp-no-vsock guest.supervisor-pid1 guest.task-uid
-  integration.new-nic-fail-closed integration.stream-chunk-live integration.stream-chunk-streaming integration.stream-code-api integration.stream-execution integration.stream-ffmpeg
+  integration.new-nic-fail-closed integration.stream-chunk-streaming integration.stream-chunk-waiting integration.stream-code-api integration.stream-execution integration.stream-ffmpeg
   integration.stream-hls-on-scratch integration.stream-inbound integration.stream-network-type integration.stream-package integration.stream-plan integration.stream-preset
   integration.stream-progress integration.stream-result integration.stream-serves integration.stream-version integration.stream-watch-link integration.stream-you-add
   network.egress-allowlist network.host-ingress-mtls network.inbound-only-from-ingress network.inbound-port network.public-tls-ends-central network.types
@@ -217,15 +217,15 @@
       <div class="view" data-ch="write">
         <div class="file" style="left:0; top:0; width:380px; height:600px" data-at=".3">
           <h4>live/task.yaml</h4>
-<pre><span class="ln"><span class="k">slug</span>: live</span><span class="ln"><span class="k">runtime</span>: node</span><span class="ln add" data-at="10.4">execution:</span><span class="ln add" data-at="10.6">  duration: long</span><span class="ln add" data-at="10.7">  network:</span><span class="ln add" data-at="10.8">    type: bidirectional</span><span class="ln add" data-at="10.9">    inbound_port: 8080</span><span class="ln add" data-at="11.15">    egress_allow:</span><span class="ln you" data-at="14.1">      - media.example.com</span><span class="ln add" data-at="11.2">build:</span><span class="ln add" data-at="11.3">  system_packages: [ffmpeg]</span><span class="ln">run:</span><span class="ln gone" data-at="11.5">  preset: std.micro</span><span class="ln add" data-at="11.5">  preset: std.medium</span></pre>
+<pre><span class="ln"><span class="k">schema_version</span>: 1</span><span class="ln"><span class="k">slug</span>: live</span><span class="ln"><span class="k">runtime</span>: node</span><span class="ln add" data-at="10.4">execution:</span><span class="ln add" data-at="10.5">  interaction: continuous</span><span class="ln add" data-at="10.6">  duration: long</span><span class="ln add" data-at="10.7">  network:</span><span class="ln add" data-at="10.8">    type: bidirectional</span><span class="ln add" data-at="10.9">    inbound_port: 8080</span><span class="ln add" data-at="11">    inbound_routes:</span><span class="ln add" data-at="11.1">      - prefix: /live/</span><span class="ln add" data-at="11.15">    egress_allow:</span><span class="ln you" data-at="14.1">      - media.example.com</span><span class="ln add" data-at="11.2">build:</span><span class="ln add" data-at="11.3">  system_packages: [ffmpeg]</span><span class="ln">run:</span><span class="ln gone" data-at="11.5">  preset: std.micro</span><span class="ln add" data-at="11.5">  preset: std.medium</span></pre>
         </div>
-        <div class="card ok" style="top:0; height:150px" data-at="11.6">settings written by one command</div>
-        <div class="file" style="left:396px; top:166px; width:212px; height:250px" data-at="12.4">
+        <div class="card ok" style="top:0; height:96px" data-at="11.6">settings written by one command</div>
+        <div class="file" style="left:396px; top:108px; width:212px; height:380px" data-at="12.4">
           <h4>live/index.ts</h4>
-<pre><span class="ln" data-at="12.8"><span class="k">stream</span>(ctx, {</span><span class="ln" data-at="12.8">  seconds: 60,</span><span class="ln" data-at="12.8">});</span></pre>
+<pre><span class="ln" data-at="12.8"><span class="k">stream</span>(ctx, {</span><span class="ln" data-at="12.8"> source:</span><span class="ln" data-at="12.8">   payload.url,</span><span class="ln" data-at="12.8"> seconds: 60,</span><span class="ln" data-at="12.8"> after: 'stop',</span><span class="ln" data-at="12.8"> startDelaySec:</span><span class="ln" data-at="12.8">   30,</span><span class="ln" data-at="12.8">});</span></pre>
           <div class="note" data-at="13">your code: a few lines</div>
         </div>
-        <div class="card you" style="top:432px; height:168px" data-at="14.2">you add: the one host it may call</div>
+        <div class="card you" style="top:502px; height:98px" data-at="14.2">you add: the one host it may call</div>
       </div>
 
       
@@ -290,8 +290,8 @@
 
         <div class="n vm" style="left:0; top:94px; width:608px; height:266px" data-at=".2">
           <div class="tag">jailed MicroVM</div>
-          <div class="n" style="left:14px; top:46px; width:160px; height:76px" data-at="1"><b>ffmpeg</b><span>encodes</span></div>
-          <div class="segs" style="left:190px; top:54px; width:210px; height:60px" data-at="1.6"><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="n" style="left:14px; top:46px; width:160px; height:76px" data-at="3"><b>ffmpeg</b><span>encodes</span></div>
+          <div class="segs" style="left:190px; top:54px; width:210px; height:60px" data-at="3"><i></i><i></i><i></i><i></i><i></i></div>
           <div class="n hot" style="left:416px; top:46px; width:176px; height:76px" data-at="1.2"><b>server :8080</b><span>/live/</span></div>
           <div class="n dash" style="left:14px; top:136px; width:578px; height:72px" data-at="3"><span>progress chunks → vsock<br>→ stored on the run</span></div>
           <div class="txt" style="left:14px; top:220px; width:578px" data-at="3">HLS segments on the scratch disk</div>
@@ -299,15 +299,15 @@
 
         <div class="wire v teal back" style="left:500px; top:360px; height:28px; --len:28px; --t:.9s" data-at="6"><i></i></div>
         <div class="n" style="left:0; top:388px; width:284px; height:68px" data-at="5.6"><b>Public ingress</b><span>TLS ends here</span></div>
-        <div class="wire teal back" style="left:284px; top:421px; width:40px; --len:40px; --t:.7s" data-at="6"><i></i></div>
+        <div class="wire teal" style="left:284px; top:421px; width:40px; --len:40px; --t:.7s" data-at="6"><i></i></div>
         <div class="n" style="left:324px; top:388px; width:284px; height:68px" data-at="5.8"><b>Host ingress</b><span>mTLS</span></div>
-        <div class="wire v teal" style="left:141px; top:456px; height:22px; --len:22px; --t:.7s" data-at="6"><i></i></div>
+        <div class="wire v teal back" style="left:141px; top:456px; height:22px; --len:22px; --t:.7s" data-at="6"><i></i></div>
         <div class="player" data-at="6">
           <div class="screen"><span class="live">LIVE</span><u></u><u></u><u></u><u></u><u></u></div>
           <p>viewers <b id="viewers">0</b><br>a browser,<br>any device</p>
         </div>
 
-        <div class="txt" style="left:318px; top:478px; width:290px" data-at="8"><b>Out:</b> only egress_allow.</div>
+        <div class="txt" style="left:318px; top:478px; width:290px" data-at="8"><b>Out:</b> web only to egress_allow.</div>
         <div class="txt" style="left:318px; top:520px; width:290px" data-at="9.5"><b>In:</b> HTTPS, to :8080.</div>
         <div class="txt" style="left:318px; top:562px; width:290px" data-at="11"><b>Control:</b> vsock only.</div>
       </div>
@@ -367,15 +367,16 @@
       { at: 2.2, out: ['✓ Task Registered'] },
       { at: 3, cmd: 'ignitify integration:add stream --task live' },
       { at: 5.2, out: [
-        '@ignitify-integrations/stream@0.1.4',
-        '  network.type: none -> bidirectional',
+        '@ignitify-integrations/stream@0.1.4 · settings + code · runs ffmpeg',
+        '  execution.network.type: none -> bidirectional',
         '  run.preset: std.micro -> std.medium',
-        '  + inbound_port 8080, ffmpeg',
+        '  + execution.network: inbound_port 8080',
+        '  + build.system_packages: ffmpeg',
         'you add:',
         '  egress host: the host of an https source',
       ] },
       { at: 8.6, ask: 'Apply? [y/N] ', ans: 'y', ansAt: 9.8 },
-      { at: 10.4, out: ['✓ stream@0.1.4 installed', '✓ task.yaml updated'] },
+      { at: 10.4, out: ['✓ @ignitify-integrations/stream@0.1.4 installed', '✓ task.yaml updated'] },
       { at: 11.4, idle: true },
     ] },
     { id: 'deploy', label: 'Deploy', dur: 13.5, kicker: 'Step 2 of 5', title: 'Deploy. It builds in a MicroVM.', term: [
@@ -397,7 +398,7 @@
     { id: 'work', label: 'Work', dur: 18.5, kicker: 'Step 4 of 5', title: 'The run does its job: a live stream.', term: [
       { at: 0, out: [SECOND] },
       { at: .3, cmd: GET_CMD },
-      { at: 1.8, out: [`"progress": { "status": "live",`, `  "watch":`, `  "${WATCH}" }`] },
+      { at: 1.8, out: [`"progress": { "status": "waiting",`, `  "start_in_s": 30,`, `  "watch":`, `  "${WATCH}" }`] },
       { at: 7.5, cmd: GET_CMD },
       { at: 9, out: progressLines(4) },
       { at: 14, cmd: GET_CMD },

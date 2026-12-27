@@ -8,7 +8,7 @@
   run.admit-quota-locked run.payload run.capability-gate run.reserve-before-boot run.no-overbooking run.states run.progress-chunks run.result-stored
   control.guest-dials-vsock control.operations control.relay-path control.spawn-via-agent control.agent-daemon-unix-socket control.daemon-local-only
   guest.supervisor-pid1 guest.task-uid guest.no-new-privs guest.pulls-work guest.sends-result jail.jailer-chroot jail.exec-firecracker
-  warm.stays-after-run warm.one-shot-destroyed warm.same-tenant-same-deployment warm.same-boot-shape warm.no-new-boot warm.hot-ttl
+  warm.stays-after-run warm.one-shot-destroyed warm.same-tenant-same-deployment warm.same-boot-shape warm.no-new-boot warm.hot-ttl warm.plan-allows
   cli.task-run cli.task-run-wait cli.run-get cli.id-prefixes network.public-tls-ends-central
   request.post-runs request.public-door request.auth-first request.gates-before-admission request.answer-at-once request.usage-row
   request.dispatch-poll request.warm-first request.warm-straight-to-running request.cold-order request.daemon-starts-jailer
@@ -189,9 +189,9 @@
       <div class="n ok" style="top:60px; height:86px"><b>1 · API key</b></div>
       <div class="n ok" style="top:162px; height:86px"><b>2 · plan of the tenant</b></div>
       <div class="n ok" style="top:264px; height:86px"><b>3 · request body</b></div>
-      <div class="n ok" style="top:366px; height:86px"><b>4 · capability and limits</b></div>
-      <div class="n ok" style="top:468px; height:86px"><b>5 · monthly limits</b></div>
-      <div class="n ok" style="top:570px; height:86px"><b>6 · deployment is built</b></div>
+      <div class="n ok" style="top:366px; height:86px"><b>4 · deployment is built</b></div>
+      <div class="n ok" style="top:468px; height:86px"><b>5 · capability and limits</b></div>
+      <div class="n ok" style="top:570px; height:86px"><b>6 · monthly limits</b></div>
     </div>
 
     
@@ -308,7 +308,7 @@ run_7Kp2mQx9LwZd
 
     <div class="cap" data-on="3,.5-3,4">By default, a brain looks for PENDING runs <b>every 2 seconds</b>. A warm VM first.</div>
     <div class="cap" data-on="3,4-3,8">A warm VM of the same tenant, deployment and boot shape: <b>no new boot</b>. Here, none fits.</div>
-    <div class="cap" data-on="3,8-3,11.5">So the brain <b>picks a host</b> and reserves capacity, under a lock. No over-booking.</div>
+    <div class="cap" data-on="3,8-3,11.5">So the brain <b>picks a host</b> and reserves capacity, under a lock. Memory is never over-booked.</div>
     <div class="cap" data-on="3,11.5-4,0">Then the claim: <b>PROVISIONING</b>. It needs PENDING, so one brain wins.</div>
 
     <div class="cap" data-on="4,.5-4,4.5">The brain sets <b>RUNNING</b> and sends the spawn order to the host agent, over mTLS.</div>
@@ -322,9 +322,9 @@ run_7Kp2mQx9LwZd
     <div class="cap" data-on="6,.5-6,4">The supervisor sends the result, <b>postResult</b>, and waits for the brain.</div>
     <div class="cap" data-on="6,4-7,0">A brain stores it: <b>COMPLETED</b>. The write needs RUNNING, so the first end result wins.</div>
 
-    <div class="cap" data-on="7,.5-7,5">With --wait, the CLI reads <b>GET /runs/:id</b> every 0.5 to 3 s, until the run ends.</div>
+    <div class="cap" data-on="7,.5-7,5">With --wait, the CLI reads <b>GET /runs/:id</b> every 0.5 to 3 s, until the run ends (30 min at most).</div>
     <div class="cap" data-on="7,5-7,9.5">A <b>callback URL</b> gets a signed POST at the end: run id and status, not the result.</div>
-    <div class="cap" data-on="7,9.5-8,0">A one-shot VM is destroyed. A reusable VM <b>stays warm</b>, evicted after 30 s idle.</div>
+    <div class="cap" data-on="7,9.5-8,0">A one-shot VM is destroyed. If the task opts in and the plan allows, the VM <b>stays warm</b>, evicted after 30 s idle.</div>
   </div>
 
   <section class="full" data-ch="8">

@@ -245,11 +245,11 @@
   </div>
   <div class="cap" data-on="4,.4-4,4.2"><span>Each workload runs in <b>its own small VM</b>, with its own kernel.</span></div>
   <div class="cap" data-on="4,4.2-4,7.2"><span><b>A jail</b> surrounds it. Your code has <b>no privileges</b>.</span></div>
-  <div class="cap" data-on="4,7.2-5,0"><span>Two live VMs <b>never share a user id</b>.</span></div>
+  <div class="cap" data-on="4,7.2-5,0"><span>Two live VMs on one host <b>never share a user id</b>.</span></div>
 
   
   <div class="kick" data-dur="10.5" data-on="5,0-6,0"><b>06</b> &nbsp;The network</div>
-  <h2 class="hl"><span class="l" data-on="5,.1-6,0">No network,</span><span class="l pt" data-on="5,3-6,0">unless you list the hosts.</span></h2>
+  <h2 class="hl"><span class="l" data-on="5,.1-6,0">No network,</span><span class="l pt" data-on="5,3-6,0">unless you ask for it.</span></h2>
   <div class="task pop" data-on="5,.2-6,0"><b>your task</b></div>
   <div class="rules" data-on="5,.5-6,0">host rules</div>
   <div class="wire grow-y" style="left:140px; top:534px; height:76px" data-on="5,1-5,3"></div>
@@ -263,7 +263,7 @@
   <div class="dest den pop" style="top:850px" data-on="5,6.5-6,0"><b>another VM</b><span data-on="5,9.5-6,0">&#10007; blocked</span></div>
   <div class="wire dash" style="left:570px; top:658px; height:192px; z-index:1" data-on="5,8-6,0"></div>
   <div class="cap" data-on="5,.3-5,3"><span>By default, a task has <b>no network</b>.</span></div>
-  <div class="cap" data-on="5,3-5,6.5"><span>If it needs one, it reaches <b>only the hosts you list</b>.</span></div>
+  <div class="cap" data-on="5,3-5,6.5"><span>Ask for it, and you can limit its web traffic to <b>the hosts you list</b>.</span></div>
   <div class="cap" data-on="5,6.5-6,0"><span>A VM cannot reach another VM. <b>Host rules</b> decide, not the guest.</span></div>
 
   
@@ -278,8 +278,8 @@
 <pre><span class="type" data-on="6,3.6-7,0"><em>$</em> <span class="hi">ignitify task:deploy my-task</span></span>
 <span data-on="6,4.5-7,0">Uploading my-task</span>
 <span data-on="6,5.2-7,0"><span class="ok">&#10003; Image built</span></span>
-<span data-on="6,5.9-7,0">deployment  <span class="ok">READY</span></span>
-<span data-on="6,6.5-7,0"><em>$</em> </span><span class="type" data-on="6,8-7,0"><span class="hi">ignitify task:run my-task</span></span>
+<span data-on="6,5.9-7,0">status  <span class="ok">READY</span></span>
+<span data-on="6,6.5-7,0"><em>$</em> </span><span class="type" data-on="6,8-7,0"><span class="hi">ignitify task:run my-task \</span></span>
 <span class="type" data-on="6,8.3-7,0"><span class="hi">  --payload '{"city":"Oslo"}'</span></span></pre>
   </div>
   <div class="cap" data-on="6,.4-6,3.2"><span>Write your task in <b>Node, Python, Go or Rust</b>.</span></div>

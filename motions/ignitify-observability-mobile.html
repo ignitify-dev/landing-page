@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="facts" content="telemetry.alert-brain-down telemetry.alert-contact-point telemetry.cli-run-logs telemetry.cli-run-timeline
-  telemetry.console-json-line telemetry.counter-total telemetry.dashboards telemetry.gauge-max-counter-sum telemetry.grafana-datasources
+  telemetry.console-json-line telemetry.console-run-submitted telemetry.counter-total telemetry.dashboards telemetry.gauge-max-counter-sum telemetry.grafana-datasources
   telemetry.journal-to-loki telemetry.loki-retention telemetry.metrics-endpoint telemetry.no-id-labels telemetry.routing telemetry.run-logs-on-demand
   telemetry.serial-not-shipped telemetry.spool-file-per-tenant telemetry.spool-ship-5s telemetry.timeline-reads-records telemetry.timeline-visible-events
   telemetry.trail-named-only platform.two-brains teardown.kept-on-purpose">
@@ -171,14 +171,16 @@
     <div class="n" style="left:478px; top:680px; width:190px; height:210px" data-on="1,7.5-2,0" data-lit="1,7.5-2,0"><div class="kind metric">metric</div><b>prom</b><span>the metrics page</span></div>
 
     
-    <div class="card" style="left:52px; top:250px; width:616px; height:290px" data-on="2,.3-3,0" data-lit="2,.5-2,4.5">
+    <div class="card" style="left:52px; top:250px; width:616px; height:330px" data-on="2,.3-3,0" data-lit="2,.5-2,4.5">
       <div class="tag">one console line · sample</div>
-<pre>{"<b>level</b>":"info",
- "<b>system</b>":"ignitify-brain",
+<pre style="line-height:1.45">{"<b>level</b>":"info","<b>system</b>":"ignitify-brain",
+ "<b>component</b>":"Scheduler",
  "<b>message</b>":"run.submitted",
- "<b>id</b>":"0198c2f4-90aa-7d11-…",
- "<b>ctx</b>":{"run_id":"0198c2f4-…"},
- "<b>attrs</b>":{"name":"run.submitted"}}</pre>
+ "<b>id</b>":"0198c2f4-90aa-…",
+ "<b>ctx</b>":{"run_id":"…","deployment_id":"…",
+        "tenant_id":"…"},
+ "<b>attrs</b>":{"name":"run.submitted",
+          "run":"ern:ignitify:run:…"}}</pre>
     </div>
     <div class="n" style="left:52px; top:590px; width:270px; height:140px" data-on="2,.3-3,0" data-lit="2,.5-2,4.5"><b>Brain</b><span>console sink</span></div>
     <div class="n" style="left:398px; top:590px; width:270px; height:140px" data-on="2,4.5-3,0" data-lit="2,4.5-2,8.5"><b>journald</b><span>the journal of the machine</span></div>
@@ -219,7 +221,7 @@
     <div class="zone" style="left:40px; top:390px; width:640px; height:160px" data-on="4,.3-5,0">
       <div class="tag">control machine</div>
       <div class="n" style="left:10px; top:23px; width:260px; height:110px" data-on="4,.3-5,0" data-lit="4,7-5,0"><b>Brain</b><code>GET /runs/:id/logs</code></div>
-      <div class="n ok" style="left:310px; top:43px; width:308px; height:70px" data-on="4,11-5,0"><b>✓ stores no guest bytes</b></div>
+      <div class="n ok" style="left:310px; top:43px; width:308px; height:70px" data-on="4,11-5,0"><b>✓ brain keeps no copy</b></div>
     </div>
     <div class="zone" style="left:40px; top:590px; width:640px; height:375px" data-on="4,.3-5,0">
       <div class="tag">fleet host</div>
@@ -304,7 +306,7 @@ ignitify_runs_running         gauge</pre>
     <div class="cap" data-on="4,11-5,0">The bytes go back to the tenant. <b>The brain does not store them.</b></div>
 
     <div class="cap" data-on="5,.5-5,4">Each brain shows <b>/metrics</b>. Prometheus scrapes the two brains every 15 seconds.</div>
-    <div class="cap" data-on="5,4-5,7.5">A counter name ends in <b>_total</b>. An id, such as run_id, is not a label.</div>
+    <div class="cap" data-on="5,4-5,7.5">A counter name ends in <b>_total</b>. A run_id or a vm_id is not a label.</div>
     <div class="cap" data-on="5,7.5-5,11">The two brains report the same gauge. A dashboard reads it with <b>max</b>, not sum.</div>
     <div class="cap" data-on="5,11-6,0">A counter is different. A dashboard reads it with <b>sum</b> and <b>increase</b>.</div>
 

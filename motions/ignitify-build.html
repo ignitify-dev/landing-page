@@ -140,8 +140,8 @@
       <p class="ok" data-on="4,7.8">✓ Image built</p>
     </div>
     <div class="n ok" style="left:40px; top:372px; width:300px; height:96px" data-on="1,4-1,7.6"><b>Same content, READY</b><span>used again · no new build</span></div>
-    <div class="n bad" style="left:40px; top:372px; width:300px; height:96px" data-on="4,10.6-5,0"><b>Build fails → FAILED</b><span>the reason names the stage</span></div>
-    <div class="n" style="left:40px; top:484px; width:300px; height:96px" data-on="4,12-5,0"><b>Build VM lost</b><span>tried again · 3 build VMs at most</span></div>
+    <div class="n bad" style="left:40px; top:372px; width:300px; height:96px" data-on="4,10.6-5,0"><b>Build fails → FAILED</b><span>the deployment keeps a reason</span></div>
+    <div class="n" style="left:40px; top:484px; width:300px; height:96px" data-on="4,12-5,0"><b>Build VM lost</b><span>tried again · 3 tries for one build</span></div>
 
     <div class="wire" style="left:340px; top:202px; width:60px; --len:60px" data-on="1,.6" data-lit="1,1.4-1,4"><i></i></div>
 
@@ -178,10 +178,10 @@
         <div class="chip" style="left:262px; top:44px; width:112px" data-on="2,8.6">15 min</div>
         <div class="n" style="left:18px; top:96px; width:356px; height:46px" data-on="3,6.8" data-lit="3,6.8-3,8.2"><b style="font-size:16px">Install from the lockfile</b></div>
         <div class="n" style="left:18px; top:150px; width:356px; height:46px" data-on="3,8.2" data-lit="3,8.2-3,9.6"><b style="font-size:16px">Bundle · a Node task</b></div>
-        <div class="n" style="left:18px; top:204px; width:356px; height:46px" data-on="3,9.6" data-lit="3,9.6-3,12"><b style="font-size:16px">Smoke boot · start the task once</b></div>
+        <div class="n" style="left:18px; top:204px; width:356px; height:46px" data-on="3,9.6" data-lit="3,9.6-3,12"><b style="font-size:16px">Smoke boot · init only, no run()</b></div>
       </div>
       <div class="n" style="left:24px; top:320px; width:190px; height:72px" data-on="3,3.6-4,.4" data-lit="3,3.6-3,5"><b>Package cache</b><span>on this host</span></div>
-      <div class="n" style="left:226px; top:320px; width:190px; height:72px" data-on="3,5-4,.4" data-lit="3,5-3,6.8"><b>Allow list</b><span>registries + your hosts</span></div>
+      <div class="n" style="left:226px; top:320px; width:190px; height:72px" data-on="3,5-4,.4" data-lit="3,5-3,6.8"><b>Allow list</b><span>registries · GitHub · yours</span></div>
       <div class="n" style="left:24px; top:40px; width:392px; height:100px" data-on="4,.8-5,0" data-lit="4,.8-4,3.8"><b>Host daemon</b><span>hashes the image · signs the digest</span></div>
 
       
@@ -206,14 +206,14 @@
     <div class="cap" data-on="3,.4-3,3.6"><b>The tenant's build steps run here,</b> with the isolation of a task.</div>
     <div class="cap" data-on="3,3.6-3,6.8">Packages come through a package cache on the host. The internet is an allow list.</div>
     <div class="cap" data-on="3,6.8-3,9.6">The build installs the dependencies from the lockfile. It bundles a Node task.</div>
-    <div class="cap" data-on="3,9.6-4,.4"><b>Then a test:</b> the build starts the task one time.</div>
+    <div class="cap" data-on="3,9.6-4,.4"><b>Then a test:</b> the build boots the task. It does not call run().</div>
     <div class="cap" data-on="4,.4-4,3.8">The build VM is done. <b>The host daemon hashes the image and signs the digest.</b></div>
     <div class="cap" data-on="4,3.8-4,7.4">The brain checks the signature, then copies the image into the store. The brain is its one writer.</div>
     <div class="cap" data-on="4,7.4-4,10.6"><b>The deployment is READY.</b> The store keeps the image by its content hash.</div>
     <div class="cap" data-on="4,10.6-5,.4">A build that fails makes the deployment FAILED. A build that loses its VM is tried again.</div>
     <div class="cap" data-on="5,.4-5,3.8"><b>At READY, the brain tells each active host to fetch the image.</b> This is best effort.</div>
     <div class="cap" data-on="5,3.8-5,7.2">A host without the image fetches it when a run needs it. It keeps only bytes with the right hash.</div>
-    <div class="cap" data-on="5,7.2-5,10.6">The daemon hashes its own copy. <b>The run VM mounts the drives read-only.</b> Packages are optional.</div>
+    <div class="cap" data-on="5,7.2-5,10.6">The daemon hashes its own copy. <b>The run VM mounts code and packages read-only.</b> Packages are optional.</div>
     <div class="cap" data-on="5,10.6"><b>Secrets go only to a VM that booted from the images of its run.</b></div>
   </div>
 

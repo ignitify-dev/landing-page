@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="facts" content="boot.code-read-only boot.packages-read-only boot.rootfs-read-only boot.scratch-writable build.bundle build.cli-uploads-source
-  build.host-fetches-images build.in-microvm build.install-from-lockfile build.packages-image build.packages-job-first build.row-and-job-one-transaction
+  build.in-microvm build.install-from-lockfile build.packages-image build.packages-job-first build.prepush build.row-and-job-one-transaction
   build.same-content-no-build build.states build.store-by-content-hash build.tenant-steps-isolated cli.id-prefixes cli.integration-add
   cli.integration-add-asks cli.integration-add-caret cli.integration-add-done cli.public-hostname cli.run-get cli.run-get-full
   cli.scaffold-preset cli.task-create cli.task-deploy cli.task-deploy-output cli.task-run cli.task-run-wait
   cli.task-validate cli.task-yaml-execution cli.task-yaml-network cli.task-yaml-preset cli.task-yaml-required cli.task-yaml-system-packages
   control.not-on-network control.sealed-secrets control.spawn-via-agent guest.seccomp-no-vsock guest.supervisor-pid1 guest.task-uid
-  integration.new-nic-fail-closed integration.stream-chunk-live integration.stream-chunk-streaming integration.stream-code-api integration.stream-execution integration.stream-ffmpeg
+  integration.new-nic-fail-closed integration.stream-chunk-streaming integration.stream-chunk-waiting integration.stream-code-api integration.stream-execution integration.stream-ffmpeg
   integration.stream-hls-on-scratch integration.stream-inbound integration.stream-network-type integration.stream-package integration.stream-plan integration.stream-preset
   integration.stream-progress integration.stream-result integration.stream-serves integration.stream-version integration.stream-watch-link integration.stream-you-add
   network.egress-allowlist network.host-ingress-mtls network.inbound-only-from-ingress network.inbound-port network.public-tls-ends-central network.types
@@ -205,7 +205,7 @@
         </div>
         <div class="file" style="left:226px; top:0; width:304px; height:242px" data-at="2.2">
           <h4>live/index.ts</h4>
-<pre><span class="ln" data-at="12.4"><span class="k">import</span> { stream } <span class="k">from</span></span><span class="ln" data-at="12.4">  <span class="s">'@ignitify-integrations/stream'</span>;</span><span class="ln"> </span><span class="ln"><span class="k">export function</span> run(payload, ctx) {</span><span class="ln" data-at="12.8">  <span class="k">return</span> stream(ctx, {</span><span class="ln" data-at="12.8">    source: payload.url,</span><span class="ln" data-at="12.8">    seconds: 60, after: <span class="s">'stop'</span>,</span><span class="ln" data-at="12.8">  });</span><span class="ln">}</span></pre>
+<pre><span class="ln" data-at="12.4"><span class="k">import</span> { stream } <span class="k">from</span></span><span class="ln" data-at="12.4">  <span class="s">'@ignitify-integrations/stream'</span>;</span><span class="ln"><span class="k">export function</span> run(payload, ctx) {</span><span class="ln" data-at="12.8">  <span class="k">return</span> stream(ctx, {</span><span class="ln" data-at="12.8">    source: payload.url,</span><span class="ln" data-at="12.8">    seconds: 60, after: <span class="s">'stop'</span>,</span><span class="ln" data-at="12.8">    startDelaySec: 30,</span><span class="ln" data-at="12.8">  });</span><span class="ln">}</span></pre>
         </div>
         <div class="file" style="left:226px; top:254px; width:304px; height:100px" data-at="10.4">
           <h4>live/package.json</h4>
@@ -241,7 +241,7 @@
         <div class="wire v" style="left:474px; top:290px; height:40px; --len:40px; --t:.9s" data-at="9.6"><i></i></div>
 
         <div class="n" style="left:0; top:330px; width:530px; height:62px" data-at="9.6"><b>Artefact store</b><span>images kept by content hash</span></div>
-        <div class="txt" style="left:0; top:412px; width:530px" data-at="10.6"><b>Same content again: no new build.</b> A fleet host fetches the images when a run needs them.</div>
+        <div class="txt" style="left:0; top:412px; width:530px" data-at="10.6"><b>Same content again: no new build.</b> When it is READY, fleet hosts are told to fetch the images.</div>
       </div>
 
       
@@ -279,8 +279,8 @@
 
         <div class="n vm" style="left:140px; top:0; width:390px; height:220px" data-at=".2">
           <div class="tag">jailed MicroVM</div>
-          <div class="n" style="left:14px; top:50px; width:100px; height:60px" data-at="1"><b>ffmpeg</b><span>encodes</span></div>
-          <div class="segs" data-at="1.6"><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="n" style="left:14px; top:50px; width:100px; height:60px" data-at="3"><b>ffmpeg</b><span>encodes</span></div>
+          <div class="segs" data-at="3"><i></i><i></i><i></i><i></i><i></i></div>
           <div class="n" style="left:252px; top:50px; width:124px; height:60px; border-color:var(--ember)" data-at="1.2"><b>server :8080</b><span>/live/</span></div>
           <div class="n" style="left:14px; top:128px; width:362px; height:38px; border-style:dashed" data-at="3"><span style="color:var(--ember-soft); font-size:12px">progress chunks → vsock → stored on the run</span></div>
           <div class="txt" style="left:14px; top:178px; width:362px; font-size:12.5px" data-at="3">HLS segments on the scratch disk</div>
@@ -296,7 +296,7 @@
         <div class="wire teal" style="left:350px; top:300px; width:24px; --len:24px; --t:.7s" data-at="6"><i></i></div>
         <div class="n" style="left:374px; top:270px; width:156px; height:60px" data-at="5.8"><b>Host ingress</b><span>mTLS</span></div>
 
-        <div class="txt" style="left:200px; top:352px; width:330px" data-at="8"><b>Out:</b> only the hosts in egress_allow.</div>
+        <div class="txt" style="left:200px; top:352px; width:330px" data-at="8"><b>Out:</b> web only to egress_allow.</div>
         <div class="txt" style="left:200px; top:386px; width:330px" data-at="9.5"><b>In:</b> HTTPS, through the ingress, to port 8080.</div>
         <div class="txt" style="left:200px; top:420px; width:330px" data-at="11"><b>Control:</b> vsock only, never the network.</div>
       </div>
@@ -387,7 +387,7 @@
     { id: 'work', label: 'Work', dur: 18.5, kicker: 'Step 4 of 5', title: 'The run does its job: a live stream.', term: [
       { at: 0, out: [SECOND] },
       { at: .3, cmd: GET_CMD },
-      { at: 1.8, out: [`"progress": { "status": "live",`, `  "watch": "${WATCH}" }`] },
+      { at: 1.8, out: [`"progress": { "status": "waiting",`, `  "start_in_s": 30,`, `  "watch": "${WATCH}" }`] },
       { at: 7.5, cmd: GET_CMD },
       { at: 9, out: progressLines(4) },
       { at: 14, cmd: GET_CMD },
@@ -398,7 +398,7 @@
       { at: 0, cmd: RUN_CMD, typed: true },
       { at: 0, key: 'run', out: [`Run ${RUN} RUNNING`] },
       { at: .6, key: 'run', out: ['✓ Run COMPLETED'] },
-      { at: 1.6, out: ['Run Details  (shortened)', 'Result:', '{', '  "success": true,', '  "stage": "streamed",', '  "streamed_s": 60,', '  "peak_viewers": 3,', `  "watch": "${WATCH}"`, '}'] },
+      { at: 1.6, out: ['Run Details', 'Result:', '{', '  "success": true,', '  "stage": "streamed",', '  "streamed_s": 60,', '  "peak_viewers": 3,', `  "watch": "${WATCH}"`, '}'] },
       { at: 4.6, idle: true },
     ] },
     { id: 'outro', label: 'End', dur: 2 },

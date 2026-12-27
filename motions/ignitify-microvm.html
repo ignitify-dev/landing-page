@@ -16,7 +16,7 @@
   network.rule-order network.tap-rate slot.free-slot-per-vm slot.guest-address slot.guest-route-32 slot.index-range
   slot.idle-longest slot.mac slot.tap-name teardown.brain-orders teardown.cgroup-closed teardown.daemon-kills-and-erases
   teardown.kept-on-purpose teardown.placement-forgotten teardown.policy-restated teardown.reservation-released teardown.slot-free teardown.usage-once
-  warm.brain-evicts warm.hot-ttl warm.no-new-boot warm.pressure-eviction warm.same-boot-shape warm.same-tenant-same-deployment
+  warm.brain-evicts warm.hot-ttl warm.no-new-boot warm.plan-allows warm.pressure-eviction warm.same-boot-shape warm.same-tenant-same-deployment
   warm.stays-after-run warm.vm-claims-next-run warm.vm-lifetime">
 <title>Ignitify: life of a MicroVM</title>
 <link rel="icon" href="brand/favicon.svg">
@@ -224,7 +224,7 @@
       
       <div class="wire" style="left:860px; top:62px; width:30px; --len:30px; --t:.7s" data-on="3,10-6,2" data-lit="3,10-3,13;4,2-4,3.4;5,.5-5,1.2;5,5-5,6"><i></i></div>
       <div class="box" style="left:890px; top:10px; width:296px; height:122px" data-on="3,10-6,2">
-        <div class="tag">control plane · not on the network</div>
+        <div class="tag">control · not on the guest network</div>
         <div class="txt mono" style="left:14px; top:32px; font-size:11px">guest → daemon; work → agent → brain</div>
         <div class="flow" style="left:14px; top:58px; width:270px">
           <div class="chip" data-on="3,10.4">hello</div>
@@ -238,7 +238,7 @@
       <div class="wire teal" style="left:860px; top:172px; width:30px; --len:30px; --t:.7s" data-on="4,3.5-6,2" data-lit="4,7-5,1;5,5-5,8"><i></i></div>
       <div class="n" style="left:890px; top:146px; width:140px; height:52px" data-on="4,3.5-6,2"><b>tap-vm-005</b><span>/32 · rate limits</span></div>
       <div class="wire teal" style="left:1030px; top:172px; width:20px; --len:20px; --t:.6s" data-on="4,7-6,2" data-lit="4,7-5,1;5,5-5,8"><i></i></div>
-      <div class="n" style="left:1050px; top:146px; width:136px; height:52px; border-color:rgba(63,214,184,.55)" data-on="4,7-6,2"><b>Internet</b><span>egress_allow · via proxy</span></div>
+      <div class="n" style="left:1050px; top:146px; width:136px; height:52px; border-color:rgba(63,214,184,.55)" data-on="4,7-6,2"><b>Internet</b><span>proxy if egress_allow</span></div>
 
       <div class="box" style="left:890px; top:212px; width:296px; height:156px" data-on="4,4.5-6,2">
         <div class="tag">forwarded · kernel rules on the host</div>
@@ -246,7 +246,7 @@
           <div data-on="4,4.6">1 · anti-spoof · connection limit</div>
           <div data-on="4,5.2">2 · count the bytes</div>
           <div data-on="4,5.8">3 · fence: drop what is denied</div>
-          <div data-on="4,6.4">4 · allowlist gate (web → egress proxy), NAT</div>
+          <div data-on="4,6.4">4 · allowlist gate: drop the rest, NAT</div>
         </div>
       </div>
       <div class="chip bad" style="left:890px; top:380px; width:143px" data-on="4,8.5-5,0">✕ other guests</div>
@@ -257,7 +257,7 @@
       <div class="box" style="left:890px; top:380px; width:296px; height:146px" data-on="5,2-6,1">
         <div class="tag">warm rules</div>
         <div class="txt" style="left:14px; top:30px; width:270px"><b>Reuse:</b> same tenant, same deployment, same boot shape. No new boot.</div>
-        <div class="txt" style="left:14px; top:76px; width:270px"><b>Evict:</b> idle for 30 s, past its lifetime (1 h by default), or the fleet is short of free slots.</div>
+        <div class="txt" style="left:14px; top:76px; width:270px"><b>Evict:</b> idle for 30 s, past the lifetime its plan sets, or the fleet is short of free slots.</div>
       </div>
 
       <div class="row" style="top:150px" data-on="6,3.2"><i>✓</i>Placement forgotten</div>
@@ -270,8 +270,8 @@
     
     <div class="cap" data-on="1,.5-1,3.5">A spawn order comes from the brain, through the host agent, on a local socket.</div>
     <div class="cap" data-on="1,3.5-1,7.6"><b>The daemon picks a free network slot.</b> The slot gives the tap device, the address and the MAC.</div>
-    <div class="cap" data-on="1,7.6-2,.6"><b>The slot also gives the user id.</b> Two live VMs never have the same one.</div>
-        <div class="cap" data-on="2,.6-2,4.8"><b>The jail is a private root directory.</b> Only this VM's user can open it. The drives are linked into it.</div>
+    <div class="cap" data-on="1,7.6-2,.6"><b>The slot also gives the user id.</b> Two live VMs on one host never have the same one.</div>
+        <div class="cap" data-on="2,.6-2,4.8"><b>The jail is a private root directory.</b> No other VM's user can open it. The shared images are linked into it.</div>
     <div class="cap" data-on="2,4.8-2,6">Then the daemon makes a cgroup leaf with a memory limit and a process limit.</div>
     <div class="cap" data-on="2,6-2,10"><b>The jailer</b> locks itself into the jail, drops its privileges, and then becomes Firecracker.</div>
     <div class="cap" data-on="2,10-3,.5">Before the VM starts, the daemon checks the process: no capabilities, and inside its cgroup.</div>
@@ -281,7 +281,7 @@
     <div class="cap" data-on="4,.8-4,3.5"><b>Tenant code runs as a low-privilege user.</b> It cannot open the control channel.</div>
     <div class="cap" data-on="4,3.5-4,8.5">All guest traffic leaves through one tap. Kernel rules on the host decide what passes.</div>
     <div class="cap" data-on="4,8.5-5,.5"><b>No rule trusts the guest.</b> Other guests, host services and cloud metadata are out of reach.</div>
-    <div class="cap" data-on="5,.5-5,5">The result goes back over vsock. <b>A reusable VM stays warm</b> for the next run of the same deployment.</div>
+    <div class="cap" data-on="5,.5-5,5">The result goes back over vsock. <b>If the plan allows, a reusable VM stays warm</b> for the next run of the same deployment.</div>
     <div class="cap" data-on="5,5-5,8">A warm VM asks for work and claims the next run itself. <b>No boot.</b></div>
     <div class="cap" data-on="5,8-6,.8">Idle again. After 30 seconds with no work, the brain evicts it.</div>
     <div class="cap" data-on="6,.8-6,5.6"><b>The brain orders the teardown. The daemon does it:</b> kill the VM, erase the jail, its drive links and the scratch disk.</div>
