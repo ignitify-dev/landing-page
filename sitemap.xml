@@ -36,6 +36,7 @@
   <url><loc>https://ignitify.dev/docs/guides/pay-as-you-go</loc></url>
   <url><loc>https://ignitify.dev/docs/guides/run-later</loc></url>
   <url><loc>https://ignitify.dev/docs/guides/run-on-a-schedule</loc></url>
+  <url><loc>https://ignitify.dev/docs/guides/sdk</loc></url>
   <url><loc>https://ignitify.dev/docs/guides/stop-and-clean-up</loc></url>
   <url><loc>https://ignitify.dev/docs/guides/terraform</loc></url>
   <url><loc>https://ignitify.dev/docs/guides/trigger-from-a-webhook</loc></url>
@@ -71,9 +72,12 @@
   <url><loc>https://ignitify.dev/pricing</loc></url>
   <url><loc>https://ignitify.dev/privacy</loc></url>
   <url><loc>https://ignitify.dev/refunds</loc></url>
+  <url><loc>https://ignitify.dev/sdk</loc></url>
   <url><loc>https://ignitify.dev/terms</loc></url>
   <url><loc>https://ignitify.dev/tutorials</loc></url>
+  <url><loc>https://ignitify.dev/tutorials/background-job</loc></url>
   <url><loc>https://ignitify.dev/tutorials/code-sandbox</loc></url>
+  <url><loc>https://ignitify.dev/tutorials/customer-reports</loc></url>
   <url><loc>https://ignitify.dev/tutorials/launch-event</loc></url>
   <url><loc>https://ignitify.dev/tutorials/nightly-report</loc></url>
   <url><loc>https://ignitify.dev/tutorials/pass-state-between-runs</loc></url>
